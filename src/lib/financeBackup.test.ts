@@ -28,6 +28,25 @@ describe('financeBackup', () => {
     expect(restoredState).toEqual(sampleState);
   });
 
+  it('preserves a category color across a backup round trip', async () => {
+    const stateWithCategoryColor: FinanceState = {
+      ...sampleState,
+      categories: [{ ...sampleState.categories[0], color: '#abcdef' }],
+    };
+    const envelope = await createBackupEnvelope(
+      stateWithCategoryColor,
+      testHash,
+      '2026-06-05T12:00:00.000Z',
+    );
+
+    const restoredState = await parseAndValidateBackupContent(
+      serializeBackupEnvelope(envelope),
+      testHash,
+    );
+
+    expect(restoredState.categories).toEqual(stateWithCategoryColor.categories);
+  });
+
   it('preserves the review mark across a backup round trip', async () => {
     const reviewedState: FinanceState = {
       ...sampleState,

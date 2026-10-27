@@ -451,6 +451,7 @@ function validateCategories(value: unknown): Category[] {
     }
 
     return {
+      color: typeof category.color === 'string' ? category.color : undefined,
       installmentEndDate:
         typeof category.installmentEndDate === 'string'
           ? category.installmentEndDate

@@ -298,3 +298,4 @@ Before implementing app changes, read:
 7. approved tasks under `docs/tasks/`
 
 When a change affects app behavior, navigation, data concepts, branding, local storage, backup/restore, or constraints, update this document according to `docs/standards/app-context-policy.md`.
+- restore preserves an optional category color when it is present in a valid backup.

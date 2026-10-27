@@ -346,3 +346,4 @@ This means:
 Planned or future work is tracked through specs and tasks. Current near-term direction:
 
 - continue improving local-first finance workflows through specs
+- restore preserves an optional category color stored in a valid backup
