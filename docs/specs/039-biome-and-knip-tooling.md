@@ -27,7 +27,7 @@ Replace ESLint and Prettier with Biome, and add Knip to detect unused files, exp
 - ESLint- and Prettier-related development dependencies are removed.
 - Biome checks and formats the supported project files.
 - The pre-commit hook uses Biome through lint-staged.
-- `npm run knip` completes with no unhandled findings.
+- `npm run knip:all` completes with no unhandled findings.
 - `npm run check` runs Biome, TypeScript, tests with coverage, and Knip successfully.
 - README and quality standards describe the new commands.
 

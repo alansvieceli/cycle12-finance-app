@@ -47,7 +47,9 @@
         }
       ],
       "./plugins/with-android-centered-splash",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-font",
+      "expo-asset"
     ]
   }
 }

@@ -208,6 +208,7 @@ Backup and restore behavior:
 
 - export creates a portable `.c12f` file.
 - restore validates file format, version, SHA-256 integrity hash, data shape, and internal references.
+- restore preserves an optional category color when it is present in a valid backup.
 - corrupted or manually changed backup content is rejected.
 - subscriptions are part of the payload; a backup created before the feature restores them as an empty list.
 - reset clears local data and recreates only the default category and settings.
@@ -263,7 +264,7 @@ Current branding uses:
 
 ## Technical Stack
 
-- React Native with Expo.
+- React Native 0.86 with Expo SDK 57.
 - TypeScript.
 - AsyncStorage for local persistence.
 - Expo File System, Document Picker, Sharing, and Crypto for local backup/restore.
@@ -298,4 +299,3 @@ Before implementing app changes, read:
 7. approved tasks under `docs/tasks/`
 
 When a change affects app behavior, navigation, data concepts, branding, local storage, backup/restore, or constraints, update this document according to `docs/standards/app-context-policy.md`.
-- restore preserves an optional category color when it is present in a valid backup.

@@ -79,8 +79,8 @@ Important project rules live in:
 
 ## Tech Stack
 
-- Expo
-- React Native
+- Expo SDK 57
+- React Native 0.86
 - TypeScript
 - AsyncStorage for local device persistence
 - Expo File System, Document Picker, Sharing, and Crypto for local `.c12f` backup and restore
@@ -184,7 +184,7 @@ npm run typecheck
 Check for unused files, exports, and dependencies:
 
 ```bash
-npm run knip
+npm run knip:all
 ```
 
 Check only shipped code and production dependencies in strict mode:
@@ -337,6 +337,7 @@ This means:
 - uninstalling the app can remove local data
 - backup creates a portable `.c12f` file with the current local finance state
 - restore validates the `.c12f` file before replacing local data
+- restore preserves an optional category color stored in a valid backup
 - changed or corrupted backup content is rejected by the SHA-256 integrity check
 - reset clears local data and recreates only the default category and settings
 - `.env` and local environment files are ignored by git; real secrets should not be stored in the app bundle
@@ -346,4 +347,3 @@ This means:
 Planned or future work is tracked through specs and tasks. Current near-term direction:
 
 - continue improving local-first finance workflows through specs
-- restore preserves an optional category color stored in a valid backup

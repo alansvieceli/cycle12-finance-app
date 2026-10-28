@@ -9,7 +9,7 @@ npm run lint
 npm run format:check
 npm run typecheck
 npm run test:coverage
-npm run knip
+npm run knip:all
 npm run knip:production
 ```
 

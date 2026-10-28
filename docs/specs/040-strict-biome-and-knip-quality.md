@@ -28,7 +28,7 @@ Adopt the recommended Biome and Knip practices for a React Native Expo project, 
 - `npm run lint` has no errors or warnings.
 - `npm run format:check` passes.
 - Biome organizes imports consistently and checks recommended React/project rules.
-- `npm run knip` passes with configuration hints treated as errors.
+- `npm run knip:all` passes with configuration hints treated as errors.
 - `npm run knip:production` passes in strict production mode.
 - Knip exceptions are minimal and documented.
 - `npm run check` uses `biome ci` and passes TypeScript, coverage, and both Knip modes.
