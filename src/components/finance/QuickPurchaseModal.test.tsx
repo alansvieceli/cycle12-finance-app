@@ -1,0 +1,165 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { currencyFormatter } from '../../lib/formatters';
+import { emptyFinanceState, type FinanceState } from '../../types/finance';
+import { QuickPurchaseModal } from './QuickPurchaseModal';
+
+const financeState: FinanceState = {
+  ...emptyFinanceState,
+  settings: {
+    ...emptyFinanceState.settings,
+    currentMonthExtraBalance: 500,
+    windowStartMonth: 11,
+    windowStartYear: 2026,
+  },
+  categories: [
+    {
+      id: 'cards',
+      isCreditCard: true,
+      name: 'Cartões',
+      propagation: 'zero',
+      sortOrder: 0,
+    },
+    { id: 'fixed', name: 'Fixos', propagation: 'fixed', sortOrder: 1 },
+  ],
+  accountItems: [
+    { categoryId: 'cards', dueDay: 5, id: 'nubank', name: 'Nubank', sortOrder: 0 },
+    { categoryId: 'fixed', dueDay: 10, id: 'rent', name: 'Aluguel', sortOrder: 1 },
+  ],
+};
+
+function renderModal(
+  overrides: Partial<Parameters<typeof QuickPurchaseModal>[0]> = {},
+) {
+  const props = {
+    financeState,
+    onAddCardPurchase: jest.fn(),
+    onAddExtraIncomePurchase: jest.fn(),
+    onClose: jest.fn(),
+    valuesHidden: false,
+    visible: true,
+    ...overrides,
+  };
+
+  render(<QuickPurchaseModal {...props} />);
+
+  return props;
+}
+
+function chip(name: string | RegExp) {
+  return screen.getByRole('button', { name });
+}
+
+function typeAmount(digits: string) {
+  fireEvent.changeText(screen.getByPlaceholderText('0,00'), digits);
+}
+
+function selectInstallments(label: string) {
+  fireEvent.press(screen.getByText('Parcelas'));
+  fireEvent.press(screen.getByText(label));
+}
+
+describe('QuickPurchaseModal', () => {
+  it('lists only accounts from credit card categories', () => {
+    renderModal();
+
+    fireEvent.press(screen.getByText('Cartão'));
+
+    expect(screen.getAllByText('Nubank').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Aluguel')).toBeNull();
+  });
+
+  it('confirms a card purchase split across installments', () => {
+    const { onAddCardPurchase, onClose } = renderModal();
+
+    typeAmount('10000');
+    fireEvent.press(screen.getByText(/^Próxima/));
+    selectInstallments('3x');
+
+    expect(
+      screen.getByText(
+        `1x de ${currencyFormatter.format(33.34)} + 2x de ${currencyFormatter.format(33.33)}`,
+      ),
+    ).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByText('Lançar compra'));
+
+    expect(onAddCardPurchase).toHaveBeenCalledWith('nubank', [
+      { amount: 33.34, month: 12, year: 2026 },
+      { amount: 33.33, month: 1, year: 2027 },
+      { amount: 33.33, month: 2, year: 2027 },
+    ]);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('hides Atual when the current invoice is paid', () => {
+    renderModal({
+      financeState: {
+        ...financeState,
+        paymentStatuses: [
+          { accountItemId: 'nubank', isPaid: true, month: 11, year: 2026 },
+        ],
+      },
+    });
+
+    expect(screen.queryByText(/^Atual/)).toBeNull();
+    expect(chip(/^Próxima/)).toBeSelected();
+  });
+
+  it('clamps installments when the invoice changes to next', () => {
+    renderModal();
+
+    expect(chip(/^Atual/)).toBeSelected();
+    selectInstallments('12x');
+    fireEvent.press(screen.getByText(/^Próxima/));
+
+    expect(screen.getByText('11x')).toBeOnTheScreen();
+    expect(screen.queryByText('12x')).toBeNull();
+  });
+
+  it('blocks a renda extra purchase above the balance', () => {
+    const { onAddExtraIncomePurchase, onClose } = renderModal();
+
+    fireEvent.press(screen.getByText('Renda extra'));
+    typeAmount('60000');
+
+    expect(screen.getByText('Valor maior que a renda extra do mês.')).toBeOnTheScreen();
+    expect(screen.queryByText('Parcelas')).toBeNull();
+    fireEvent.press(screen.getByText('Lançar compra'));
+    expect(onAddExtraIncomePurchase).not.toHaveBeenCalled();
+
+    typeAmount('50000');
+    expect(screen.queryByText('Valor maior que a renda extra do mês.')).toBeNull();
+    fireEvent.press(screen.getByText('Lançar compra'));
+
+    expect(onAddExtraIncomePurchase).toHaveBeenCalledWith(500);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('disables the card option without card categories', () => {
+    renderModal({
+      financeState: {
+        ...financeState,
+        categories: financeState.categories.map(({ isCreditCard: _, ...rest }) => rest),
+      },
+    });
+
+    expect(
+      screen.getByText(
+        'Marque uma categoria como cartão de crédito para lançar compras no cartão.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Cartão de crédito' })).toBeDisabled();
+    expect(chip('Renda extra')).toBeSelected();
+    expect(screen.queryByText('Cartão')).toBeNull();
+  });
+
+  it('masks the preview when values are hidden', () => {
+    renderModal({ valuesHidden: true });
+
+    typeAmount('10000');
+    selectInstallments('3x');
+
+    expect(screen.getByText('1x de R$ •••• + 2x de R$ ••••')).toBeOnTheScreen();
+  });
+});

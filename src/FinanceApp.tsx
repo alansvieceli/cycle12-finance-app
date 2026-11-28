@@ -146,7 +146,9 @@ export function FinanceApp() {
         {activeTab === 'summary' && !isPaymentViewOpen ? (
           <SummaryScreen
             financeState={finance.financeState}
+            onAddCardPurchase={finance.actions.addCardPurchase}
             onAddExtra={finance.actions.addCurrentMonthExtraBalance}
+            onAddExtraIncomePurchase={finance.actions.addExtraIncomePurchase}
             onOpenPayments={() => setIsPaymentViewOpen(true)}
             projectionMonths={visibleProjectionMonths}
             valuesHidden={valuesHidden}

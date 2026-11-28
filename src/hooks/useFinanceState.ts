@@ -835,6 +835,7 @@ export function buildAccountItemWithValueState(
   };
 }
 
+/** @internal */
 export function applyCardPurchase(
   state: FinanceState,
   accountItemId: string,
@@ -856,6 +857,7 @@ export function applyCardPurchase(
   };
 }
 
+/** @internal */
 export function applyExtraIncomePurchase(
   state: FinanceState,
   amount: number,

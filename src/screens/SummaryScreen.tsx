@@ -7,6 +7,7 @@ import { GoalTag } from '../components/finance/GoalTag';
 import { HistoryCard } from '../components/finance/HistoryCard';
 import { MonthDetailsPanel } from '../components/finance/MonthDetailsPanel';
 import { MonthSummaryCard } from '../components/finance/MonthSummaryCard';
+import { QuickPurchaseModal } from '../components/finance/QuickPurchaseModal';
 import { SalaryDistributionPanel } from '../components/finance/SalaryDistributionPanel';
 import { getCategoryColor } from '../lib/categoryColors';
 import { resolveCommitmentColor } from '../lib/commitmentColor';
@@ -24,6 +25,7 @@ import {
   type ProjectionMonth,
 } from '../lib/financeCalculations';
 import { formatMonthLabel, maskCurrency, percentageFormatter } from '../lib/formatters';
+import type { PurchaseEntry } from '../lib/purchase';
 import { buildSalaryDistribution } from '../lib/salaryDistribution';
 import { sortAccountItemsByDueDay, sortCategories } from '../lib/sorting';
 import { computeCategoryAverages, computeTotalTrend } from '../lib/spendingTrends';
@@ -36,7 +38,9 @@ type ActiveView = 'current' | 'other' | 'history';
 
 type SummaryScreenProps = {
   financeState: FinanceState;
+  onAddCardPurchase: (accountItemId: string, entries: PurchaseEntry[]) => void;
   onAddExtra: (amount: number) => void;
+  onAddExtraIncomePurchase: (amount: number) => void;
   onOpenPayments: () => void;
   projectionMonths: ProjectionMonth[];
   valuesHidden: boolean;
@@ -44,7 +48,9 @@ type SummaryScreenProps = {
 
 export function SummaryScreen({
   financeState,
+  onAddCardPurchase,
   onAddExtra,
+  onAddExtraIncomePurchase,
   onOpenPayments,
   projectionMonths,
   valuesHidden,
@@ -55,6 +61,9 @@ export function SummaryScreen({
   const [activeView, setActiveView] = useState<ActiveView>('current');
   const [isExtraModalOpen, setIsExtraModalOpen] = useState(false);
   const [extraAmount, setExtraAmount] = useState(0);
+  // bumped on every opening so the purchase modal remounts with fresh state
+  const [purchaseModalKey, setPurchaseModalKey] = useState(0);
+  const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
   const [expandedHistoryKey, setExpandedHistoryKey] = useState<string | null>(null);
   const sortedCategories = sortCategories(financeState.categories);
   const categoryNamesById = Object.fromEntries(
@@ -281,19 +290,36 @@ export function SummaryScreen({
                   >
                     {maskCurrency(currentSurplusOrShortfall, valuesHidden)}
                   </Text>
-                  <Pressable
-                    onPress={() => {
-                      setExtraAmount(0);
-                      setIsExtraModalOpen(true);
-                    }}
-                    style={styles.addExtraButton}
-                  >
-                    <MaterialCommunityIcons
-                      color={colors.accentText}
-                      name="plus-thick"
-                      size={20}
-                    />
-                  </Pressable>
+                  <View style={styles.balanceActions}>
+                    <Pressable
+                      accessibilityLabel="Nova compra"
+                      accessibilityRole="button"
+                      onPress={() => {
+                        setPurchaseModalKey((key) => key + 1);
+                        setIsPurchaseModalOpen(true);
+                      }}
+                      style={styles.purchaseButton}
+                    >
+                      <MaterialCommunityIcons
+                        color={colors.textPrimary}
+                        name="cart-plus"
+                        size={18}
+                      />
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        setExtraAmount(0);
+                        setIsExtraModalOpen(true);
+                      }}
+                      style={styles.addExtraButton}
+                    >
+                      <MaterialCommunityIcons
+                        color={colors.accentText}
+                        name="plus-thick"
+                        size={20}
+                      />
+                    </Pressable>
+                  </View>
                 </View>
                 <View style={styles.incomeRow}>
                   <Text style={styles.incomeLabel}>Recebido</Text>
@@ -451,6 +477,15 @@ export function SummaryScreen({
                   </Pressable>
                 </View>
               </ModalShell>
+              <QuickPurchaseModal
+                financeState={financeState}
+                key={purchaseModalKey}
+                onAddCardPurchase={onAddCardPurchase}
+                onAddExtraIncomePurchase={onAddExtraIncomePurchase}
+                onClose={() => setIsPurchaseModalOpen(false)}
+                valuesHidden={valuesHidden}
+                visible={isPurchaseModalOpen}
+              />
             </>
           ) : activeView === 'other' ? (
             <>
@@ -636,6 +671,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 6,
+  },
+  balanceActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  purchaseButton: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.borderStrong,
+    borderRadius: 999,
+    borderWidth: 1,
+    height: 32,
+    justifyContent: 'center',
+    width: 32,
   },
   addExtraButton: {
     alignItems: 'center',

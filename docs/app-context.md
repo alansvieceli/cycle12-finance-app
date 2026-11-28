@@ -36,7 +36,7 @@ The app is for a user who wants to:
 
 ## Core Data Concepts
 
-- Category: a group for account items, such as a type of expense.
+- Category: a group for account items, such as a type of expense. A category can be marked as a credit card (`isCreditCard`, stored only as `true` or absent); its accounts are the cards offered by `Nova compra`. Marking a category whose propagation is not `zero` shows a warning, since installments added by purchases would be copied to future months.
 - Account item: an expense or bill with a name, category, due day, and monthly values.
 - Monthly value: the editable amount for an account item in a specific projected month.
 - Salary: the fixed monthly income used for commitment and balance calculations.
@@ -74,6 +74,7 @@ It shows:
 - compact monthly summaries (Projeção), each showing the commitment goal status tag for that month (when a goal is configured).
 - a shortcut to current-month payment tracking.
 - a "+" button on the balance panel for quickly adding an extra amount to the current month income.
+- a `Nova compra` cart button left of the "+" that opens a purchase modal (spec 052): `Valor da compra`, `Pagar com` (`Cartão de crédito` or `Renda extra`). By card it asks for the card (accounts in credit card categories), the invoice (`Atual` = window start month, offered only while that card is unpaid this month; `Próxima` = the following month) and `Parcelas` (1x up to the months left in the window), shows the per-installment value, and adds the split amounts (cents remainder on the first) to consecutive monthly values of that account without touching payment statuses. By `Renda extra` it subtracts the amount from the current month extra balance and is blocked with an error when the amount exceeds it. The card option is disabled with a hint when no category is marked as credit card.
 - a "Alocação do salário" panel showing how the current month's available income is distributed across categories, with a leftover/over-budget indicator and an expandable per-category breakdown.
 - a trend line comparing the current month's total expenses to the historical average (from the saved month history), with a direction arrow, percentage, and amount delta in a neutral informational color; shows an insufficient-data message when fewer than 2 history entries exist.
 - a commitment goal indicator: when a `Meta de comprometimento` is configured (0-100%, default 70%, 0 = disabled), the current-month commitment bar shows a thin neutral vertical marker at the goal position, and a fixed-width colored status tag (`dentro da meta` / `quase na meta` / `acima da meta`) appears below the trend line, based on how the month's commitment ratio compares to the goal. This is separate from the existing alert-threshold color semaphore, which is unchanged.
@@ -136,7 +137,7 @@ It contains three internal sections, selected by a segmented control:
 - `Contas` (account items).
 - `Assinaturas` (subscriptions).
 
-It supports creating and editing account items, assigning categories, setting due days, and keeping category/account organization separate from month-by-month planning.
+It supports creating and editing account items, assigning categories, setting due days, and keeping category/account organization separate from month-by-month planning. Each category has a `Cartão de crédito` switch that marks it as a credit card for `Nova compra`.
 
 The `Assinaturas` section lists subscriptions grouped under a header per tag (colored dot, group name, group total), group order and in-group order both by amount descending, with untagged subscriptions grouped under `Outros`. Creating or editing a subscription offers a row of tappable chips for every tag already used elsewhere, plus a free-text field for typing a new group; tapping a chip fills the field. The list's grouping freezes while a row is expanded, so editing an amount or tag does not move the row or its header until it closes.
 
@@ -209,6 +210,8 @@ Backup and restore behavior:
 - export creates a portable `.c12f` file.
 - restore validates file format, version, SHA-256 integrity hash, data shape, and internal references.
 - restore preserves an optional category color when it is present in a valid backup.
+- restore preserves the category credit card mark (`isCreditCard: true`); a backup without it restores the category unmarked.
+- release note (spec 052): builds installed before the credit card mark drop it when they load or restore data that has it, so install the new APK before relying on the mark, including marks set through the web companion.
 - corrupted or manually changed backup content is rejected.
 - subscriptions are part of the payload; a backup created before the feature restores them as an empty list.
 - reset clears local data and recreates only the default category and settings.

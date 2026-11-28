@@ -1,5 +1,7 @@
 # Spec 052 - Quick Purchase
 
+Status: Implemented
+
 ## Goal
 
 Let the user register a purchase in a few taps from `Resumo`: type the total,
