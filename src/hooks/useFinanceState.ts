@@ -14,6 +14,7 @@ import {
   calculateAdjustedMonthlyValue,
   type MonthlyValueAdjustmentOperation,
 } from '../lib/monthlyValueAdjustments';
+import type { PurchaseEntry } from '../lib/purchase';
 import {
   sortAccountItems,
   sortCategories,
@@ -595,6 +596,16 @@ export function useFinanceState() {
     });
   }
 
+  function addCardPurchase(accountItemId: string, entries: PurchaseEntry[]) {
+    setFinanceState((currentState) =>
+      applyCardPurchase(currentState, accountItemId, entries),
+    );
+  }
+
+  function addExtraIncomePurchase(amount: number) {
+    setFinanceState((currentState) => applyExtraIncomePurchase(currentState, amount));
+  }
+
   function createAccountItemAndSetValue(
     name: string,
     categoryId: string,
@@ -739,6 +750,8 @@ export function useFinanceState() {
       setNewCategoryPropagation,
       setNewCategorySortOrder,
       setSelectedAccountItemId,
+      addCardPurchase,
+      addExtraIncomePurchase,
       adjustMonthlyValue,
       advanceWindowMonth,
       replaceFinanceState,
@@ -819,6 +832,42 @@ export function buildAccountItemWithValueState(
         year: projectionMonth.year,
       },
     ],
+  };
+}
+
+export function applyCardPurchase(
+  state: FinanceState,
+  accountItemId: string,
+  entries: PurchaseEntry[],
+): FinanceState {
+  return {
+    ...state,
+    monthlyValues: entries.reduce(
+      (monthlyValues, entry) =>
+        adjustMonthlyValueAmount(
+          monthlyValues,
+          accountItemId,
+          entry,
+          entry.amount,
+          'add',
+        ),
+      state.monthlyValues,
+    ),
+  };
+}
+
+export function applyExtraIncomePurchase(
+  state: FinanceState,
+  amount: number,
+): FinanceState {
+  if (amount <= 0 || amount > state.settings.currentMonthExtraBalance) return state;
+
+  return {
+    ...state,
+    settings: {
+      ...state.settings,
+      currentMonthExtraBalance: state.settings.currentMonthExtraBalance - amount,
+    },
   };
 }
 
