@@ -154,3 +154,34 @@ export const modalFormStyles = StyleSheet.create({
     ...typography.button,
   },
 });
+
+/** Equal-width choice chips (Pagamentos filter, Nova compra options). */
+export const choiceChipStyles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  chip: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+    borderRadius: 16,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 18,
+  },
+  chipActive: {
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
+  },
+  chipText: {
+    color: colors.textPrimary,
+    letterSpacing: 0,
+    ...typography.button,
+  },
+  chipTextActive: {
+    color: colors.accentText,
+  },
+});

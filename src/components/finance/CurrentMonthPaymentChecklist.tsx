@@ -15,7 +15,7 @@ import { parseDueDay } from '../../lib/inputParsers';
 import type { MonthlyValueAdjustmentOperation } from '../../lib/monthlyValueAdjustments';
 import { sortAccountItemsByDueDay, sortCategories } from '../../lib/sorting';
 import { colors } from '../../theme/colors';
-import { modalFormStyles } from '../../theme/sharedStyles';
+import { choiceChipStyles, modalFormStyles } from '../../theme/sharedStyles';
 import { typography } from '../../theme/typography';
 import type {
   AccountItem,
@@ -239,7 +239,7 @@ export function CurrentMonthPaymentChecklist({
         />
       </View>
 
-      <View style={styles.filterRow}>
+      <View style={[choiceChipStyles.row, styles.filterRow]}>
         {paymentStatusFilters.map((filter) => {
           const isActive = activeFilter === filter.id;
 
@@ -247,14 +247,17 @@ export function CurrentMonthPaymentChecklist({
             <Pressable
               key={filter.id}
               onPress={() => setActiveFilter(filter.id)}
-              style={[styles.filterButton, isActive ? styles.filterButtonActive : null]}
+              style={[
+                choiceChipStyles.chip,
+                isActive ? choiceChipStyles.chipActive : null,
+              ]}
             >
               <Text
                 adjustsFontSizeToFit
                 numberOfLines={1}
                 style={[
-                  styles.filterButtonText,
-                  isActive ? styles.filterButtonTextActive : null,
+                  choiceChipStyles.chipText,
+                  isActive ? choiceChipStyles.chipTextActive : null,
                 ]}
               >
                 {filter.label}
@@ -505,32 +508,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   filterRow: {
-    flexDirection: 'row',
-    gap: 10,
     marginTop: 14,
-  },
-  filterButton: {
-    alignItems: 'center',
-    backgroundColor: colors.surfaceMuted,
-    borderColor: colors.border,
-    borderRadius: 16,
-    borderWidth: 1,
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 18,
-  },
-  filterButtonActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  filterButtonText: {
-    color: colors.textPrimary,
-    letterSpacing: 0,
-    ...typography.button,
-  },
-  filterButtonTextActive: {
-    color: colors.accentText,
   },
   paymentList: {
     gap: 8,
