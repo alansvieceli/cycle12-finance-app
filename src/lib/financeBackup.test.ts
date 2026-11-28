@@ -5,6 +5,7 @@ import {
   buildResetFinanceState,
   canonicalStringify,
   createBackupEnvelope,
+  normalizeFinanceState,
   parseAndValidateBackupContent,
   serializeBackupEnvelope,
 } from './financeBackup';
@@ -45,6 +46,64 @@ describe('financeBackup', () => {
     );
 
     expect(restoredState.categories).toEqual(stateWithCategoryColor.categories);
+  });
+
+  it('preserves the credit card mark across a backup round trip', async () => {
+    const stateWithCard: FinanceState = {
+      ...sampleState,
+      categories: [{ ...sampleState.categories[0], isCreditCard: true }],
+    };
+    const envelope = await createBackupEnvelope(
+      stateWithCard,
+      testHash,
+      '2026-06-05T12:00:00.000Z',
+    );
+
+    const restoredState = await parseAndValidateBackupContent(
+      serializeBackupEnvelope(envelope),
+      testHash,
+    );
+
+    expect(restoredState.categories).toEqual(stateWithCard.categories);
+  });
+
+  it('restores a backup without the credit card mark as not a card', async () => {
+    const restoredState = await parseAndValidateBackupContent(
+      buildEnvelopeJson(buildDataWithAccount({})),
+      testHash,
+    );
+
+    expect(restoredState.categories[0]?.isCreditCard).toBeUndefined();
+  });
+
+  it('drops a non-true credit card mark', async () => {
+    const restoredState = await parseAndValidateBackupContent(
+      buildEnvelopeJson(
+        buildDataWithAccount({
+          categories: [
+            {
+              id: 'c1',
+              isCreditCard: 'yes',
+              name: 'Cat',
+              propagation: 'zero',
+              sortOrder: 0,
+            },
+          ],
+        }),
+      ),
+      testHash,
+    );
+
+    expect(restoredState.categories[0]?.isCreditCard).toBeUndefined();
+  });
+
+  it('keeps the credit card mark when normalizing stored state', () => {
+    const normalized = normalizeFinanceState({
+      ...sampleState,
+      categories: [{ ...sampleState.categories[0], isCreditCard: true }],
+    });
+
+    expect(normalized.categories[0]?.isCreditCard).toBe(true);
   });
 
   it('preserves the review mark across a backup round trip', async () => {

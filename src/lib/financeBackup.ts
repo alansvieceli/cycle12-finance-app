@@ -457,6 +457,7 @@ function validateCategories(value: unknown): Category[] {
           ? category.installmentEndDate
           : undefined,
       id: validateString(category.id, 'Categoria sem identificador válido.'),
+      isCreditCard: category.isCreditCard === true ? true : undefined,
       name: validateString(category.name, 'Categoria sem nome válido.'),
       propagation:
         category.propagation === undefined

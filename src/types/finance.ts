@@ -20,6 +20,7 @@ export type Category = {
   propagation: CategoryPropagation;
   installmentEndDate?: string;
   color?: string;
+  isCreditCard?: boolean;
 };
 
 export type AccountItem = {
