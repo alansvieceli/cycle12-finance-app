@@ -17,6 +17,7 @@ import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 import type { FinanceState } from '../../types/finance';
 import { ActionButton } from '../common/ActionButton';
+import { DetailHeader } from '../common/DetailHeader';
 
 type DataManagementPanelProps = {
   financeState: FinanceState;
@@ -147,20 +148,11 @@ export function DataManagementPanel({
 
   return (
     <View style={styles.panel}>
-      <View style={styles.header}>
-        <View style={styles.titleGroup}>
-          <Text style={styles.sectionTitle}>Backup e restauração</Text>
-          <Text style={styles.description}>
-            Salve, restaure ou limpe os dados locais deste app.
-          </Text>
-        </View>
-        <ActionButton
-          icon="arrow-back"
-          label="Voltar"
-          onPress={onClose}
-          variant="secondary"
-        />
-      </View>
+      <DetailHeader
+        onBack={onClose}
+        subtitle="Salve, restaure ou limpe os dados locais deste app."
+        title="Backup e restauração"
+      />
 
       <View style={styles.actions}>
         <ActionButton
@@ -192,14 +184,6 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 16,
   },
-  description: {
-    color: colors.textSecondary,
-    marginTop: 6,
-    ...typography.bodySmall,
-  },
-  header: {
-    gap: 12,
-  },
   message: {
     color: colors.textSecondary,
     marginTop: 12,
@@ -211,13 +195,5 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     padding: 16,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    letterSpacing: 0,
-    ...typography.sectionTitle,
-  },
-  titleGroup: {
-    flexShrink: 1,
   },
 });

@@ -7,7 +7,7 @@ import { formatMonthLabel, maskCurrency } from '../../lib/formatters';
 import { colors } from '../../theme/colors';
 import { panelStyles } from '../../theme/sharedStyles';
 import { typography } from '../../theme/typography';
-import { ActionButton } from '../common/ActionButton';
+import { HeaderIconButton } from '../common/DetailHeader';
 import { CategoryTotalsList } from './CategoryTotalsList';
 
 type MonthDetailsPanelProps = {
@@ -40,7 +40,7 @@ export function MonthDetailsPanel({
             Total previsto: {maskCurrency(monthlyTotalExpenses, valuesHidden)}
           </Text>
         </View>
-        <ActionButton icon="close" label="Fechar" onPress={onClose} />
+        <HeaderIconButton accessibilityLabel="Fechar" icon="close" onPress={onClose} />
       </View>
 
       <CategoryTotalsList

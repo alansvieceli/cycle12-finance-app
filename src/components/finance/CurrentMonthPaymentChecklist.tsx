@@ -23,7 +23,7 @@ import type {
   MonthlyPaymentStatus,
   MonthlyValue,
 } from '../../types/finance';
-import { ActionButton } from '../common/ActionButton';
+import { DetailHeader } from '../common/DetailHeader';
 import { EditableAmountInput } from '../common/EditableAmountInput';
 import { ModalShell } from '../common/ModalShell';
 import { SelectField } from '../common/SelectField';
@@ -187,21 +187,12 @@ export function CurrentMonthPaymentChecklist({
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
-        <Text style={styles.sectionLabel}>Pagamentos</Text>
-        <Text style={styles.sectionHint}>Marque o que já foi pago.</Text>
-        <View style={styles.headerRow}>
-          <Text style={styles.sectionTitle}>
-            {formatPaymentMonthLabel(projectionMonth.year, projectionMonth.month)}
-          </Text>
-          {onClose ? (
-            <ActionButton
-              icon="arrow-back"
-              label="Voltar"
-              onPress={onClose}
-              variant="secondary"
-            />
-          ) : null}
-        </View>
+        <DetailHeader
+          eyebrow="Pagamentos"
+          onBack={onClose}
+          subtitle="Marque o que já foi pago."
+          title={formatPaymentMonthLabel(projectionMonth.year, projectionMonth.month)}
+        />
         <Pressable
           disabled={categories.length === 0}
           onPress={openAddModal}
@@ -453,28 +444,6 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: 6,
-  },
-  sectionLabel: {
-    color: colors.textSecondary,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    ...typography.label,
-  },
-  sectionHint: {
-    color: colors.textSecondary,
-    letterSpacing: 0,
-    ...typography.bodySmall,
-  },
-  headerRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 2,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    letterSpacing: 0,
-    ...typography.sectionTitle,
   },
   addButton: {
     alignItems: 'center',
