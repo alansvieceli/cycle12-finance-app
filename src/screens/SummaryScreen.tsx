@@ -307,6 +307,8 @@ export function SummaryScreen({
                       />
                     </Pressable>
                     <Pressable
+                      accessibilityLabel="Adicionar renda extra"
+                      accessibilityRole="button"
                       onPress={() => {
                         setExtraAmount(0);
                         setIsExtraModalOpen(true);
@@ -315,8 +317,8 @@ export function SummaryScreen({
                     >
                       <MaterialCommunityIcons
                         color={colors.accentText}
-                        name="plus-thick"
-                        size={20}
+                        name="cash-plus"
+                        size={18}
                       />
                     </Pressable>
                   </View>
