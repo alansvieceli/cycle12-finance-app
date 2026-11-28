@@ -14,7 +14,11 @@ import {
   calculateAdjustedMonthlyValue,
   type MonthlyValueAdjustmentOperation,
 } from '../lib/monthlyValueAdjustments';
-import type { PurchaseEntry } from '../lib/purchase';
+import {
+  exceedsExtraBalance,
+  type PurchaseEntry,
+  subtractExtraBalance,
+} from '../lib/purchase';
 import {
   sortAccountItems,
   sortCategories,
@@ -862,13 +866,21 @@ export function applyExtraIncomePurchase(
   state: FinanceState,
   amount: number,
 ): FinanceState {
-  if (amount <= 0 || amount > state.settings.currentMonthExtraBalance) return state;
+  if (
+    amount <= 0 ||
+    exceedsExtraBalance(amount, state.settings.currentMonthExtraBalance)
+  ) {
+    return state;
+  }
 
   return {
     ...state,
     settings: {
       ...state.settings,
-      currentMonthExtraBalance: state.settings.currentMonthExtraBalance - amount,
+      currentMonthExtraBalance: subtractExtraBalance(
+        state.settings.currentMonthExtraBalance,
+        amount,
+      ),
     },
   };
 }

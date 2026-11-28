@@ -76,3 +76,11 @@ export function formatInstallmentPreview(amounts: number[], hidden: boolean): st
     .map(({ amount, count }) => `${count}x de ${maskCurrency(amount, hidden)}`)
     .join(' + ');
 }
+
+export function exceedsExtraBalance(amount: number, balance: number): boolean {
+  return Math.round(amount * 100) > Math.round(balance * 100);
+}
+
+export function subtractExtraBalance(balance: number, amount: number): number {
+  return (Math.round(balance * 100) - Math.round(amount * 100)) / 100;
+}

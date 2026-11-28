@@ -5,6 +5,7 @@ import { getCategoryName } from '../../lib/financeCalculations';
 import { formatMonthLabel } from '../../lib/formatters';
 import {
   buildCardPurchaseEntries,
+  exceedsExtraBalance,
   formatInstallmentPreview,
   getInvoiceMonth,
   getMaxPurchaseInstallments,
@@ -114,7 +115,9 @@ export function QuickPurchaseModal({
 
   const isCurrentAvailable =
     accountItemId !== '' && isCurrentInvoiceAvailable(financeState, accountItemId);
-  const exceedsExtra = method === 'extra' && amount > settings.currentMonthExtraBalance;
+  const exceedsExtra =
+    method === 'extra' &&
+    exceedsExtraBalance(amount, settings.currentMonthExtraBalance);
   const canConfirm = amount > 0 && !exceedsExtra;
 
   function selectInvoice(next: PurchaseInvoice) {

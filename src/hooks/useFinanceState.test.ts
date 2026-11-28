@@ -224,6 +224,17 @@ describe('applyExtraIncomePurchase', () => {
     ).toBe(0);
   });
 
+  it('spends an exact balance built from float sums', () => {
+    const floaty = {
+      ...baseState,
+      settings: { ...baseState.settings, currentMonthExtraBalance: 100.1 + 200.2 },
+    };
+
+    expect(
+      applyExtraIncomePurchase(floaty, 300.3).settings.currentMonthExtraBalance,
+    ).toBe(0);
+  });
+
   it('ignores invalid amounts', () => {
     expect(applyExtraIncomePurchase(withBalance, 500.01)).toBe(withBalance);
     expect(applyExtraIncomePurchase(withBalance, 0)).toBe(withBalance);

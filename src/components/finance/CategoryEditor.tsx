@@ -395,7 +395,7 @@ function CreditCardRow({
         />
       </View>
       {value && propagation !== 'zero' ? (
-        <Text style={styles.inputLabel}>
+        <Text style={styles.propagationHint}>
           Parcelas de compras podem ser copiadas para meses futuros. Use propagação
           Zerado para cartões.
         </Text>
@@ -708,6 +708,10 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     flex: 1,
     letterSpacing: 0,
+    ...typography.bodySmall,
+  },
+  propagationHint: {
+    color: colors.textSecondary,
     ...typography.bodySmall,
   },
   badgesRow: {

@@ -4,6 +4,8 @@ import { currencyFormatter } from '../../lib/formatters';
 import { emptyFinanceState, type FinanceState } from '../../types/finance';
 import { QuickPurchaseModal } from './QuickPurchaseModal';
 
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+
 const financeState: FinanceState = {
   ...emptyFinanceState,
   settings: {
@@ -134,6 +136,47 @@ describe('QuickPurchaseModal', () => {
 
     expect(onAddExtraIncomePurchase).toHaveBeenCalledWith(500);
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('does not block an amount equal to a float-summed balance', () => {
+    const { onAddExtraIncomePurchase } = renderModal({
+      financeState: {
+        ...financeState,
+        settings: { ...financeState.settings, currentMonthExtraBalance: 100.1 + 200.2 },
+      },
+    });
+
+    fireEvent.press(screen.getByText('Renda extra'));
+    typeAmount('30030');
+
+    expect(screen.queryByText('Valor maior que a renda extra do mês.')).toBeNull();
+    fireEvent.press(screen.getByText('Lançar compra'));
+    expect(onAddExtraIncomePurchase).toHaveBeenCalledWith(300.3);
+  });
+
+  it('moves to Próxima and clamps installments when switching to a paid-invoice card', () => {
+    renderModal({
+      financeState: {
+        ...financeState,
+        accountItems: [
+          ...financeState.accountItems,
+          { categoryId: 'cards', dueDay: 8, id: 'inter', name: 'Inter', sortOrder: 2 },
+        ],
+        paymentStatuses: [
+          { accountItemId: 'inter', isPaid: true, month: 11, year: 2026 },
+        ],
+      },
+    });
+
+    expect(chip(/^Atual/)).toBeSelected();
+    selectInstallments('12x');
+    fireEvent.press(screen.getByText('Nubank'));
+    fireEvent.press(screen.getByText('Inter'));
+
+    expect(screen.queryByText(/^Atual/)).toBeNull();
+    expect(chip(/^Próxima/)).toBeSelected();
+    expect(screen.getByText('11x')).toBeOnTheScreen();
+    expect(screen.queryByText('12x')).toBeNull();
   });
 
   it('disables the card option without card categories', () => {

@@ -2,11 +2,13 @@ import { emptyFinanceState } from '../types/finance';
 import { currencyFormatter } from './formatters';
 import {
   buildCardPurchaseEntries,
+  exceedsExtraBalance,
   formatInstallmentPreview,
   getInvoiceMonth,
   getMaxPurchaseInstallments,
   isCurrentInvoiceAvailable,
   splitPurchaseAmount,
+  subtractExtraBalance,
 } from './purchase';
 
 const settingsDec2026 = {
@@ -93,5 +95,18 @@ describe('formatInstallmentPreview', () => {
     expect(formatInstallmentPreview([33.34, 33.33, 33.33], true)).toBe(
       '1x de R$ •••• + 2x de R$ ••••',
     );
+  });
+});
+
+describe('extra balance in cents', () => {
+  it('does not block an exact balance affected by float sums', () => {
+    expect(100.1 + 200.2).not.toBe(300.3);
+    expect(exceedsExtraBalance(300.3, 100.1 + 200.2)).toBe(false);
+    expect(exceedsExtraBalance(300.31, 100.1 + 200.2)).toBe(true);
+  });
+
+  it('subtracts without float residue', () => {
+    expect(subtractExtraBalance(100.1 + 200.2, 300.3)).toBe(0);
+    expect(subtractExtraBalance(500, 200.05)).toBe(299.95);
   });
 });
