@@ -1,6 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { getCategoryColor, suggestCategoryColor } from '../../lib/categoryColors';
 import { sortCategories } from '../../lib/sorting';
 import { chartPalette, colors } from '../../theme/colors';
@@ -36,15 +44,18 @@ type CategoryEditorProps = {
   newCategoryColor: string;
   newCategoryName: string;
   newCategoryInstallmentEndDate: string;
+  newCategoryIsCreditCard: boolean;
   newCategoryPropagation: string;
   newCategorySortOrder: string;
   onChangeCategoryColor: (categoryId: string, color: string) => void;
+  onChangeCategoryCreditCard: (categoryId: string, value: boolean) => void;
   onChangeCategoryInstallmentEndDate: (categoryId: string, value: string) => void;
   onChangeCategoryName: (categoryId: string, name: string) => void;
   onChangeCategoryPropagation: (categoryId: string, propagation: string) => void;
   onChangeCategorySortOrder: (categoryId: string, sortOrder: string) => void;
   onChangeNewCategoryColor: (color: string) => void;
   onChangeNewCategoryInstallmentEndDate: (value: string) => void;
+  onChangeNewCategoryIsCreditCard: (value: boolean) => void;
   onChangeNewCategoryName: (name: string) => void;
   onChangeNewCategoryPropagation: (propagation: string) => void;
   onChangeNewCategorySortOrder: (sortOrder: string) => void;
@@ -56,16 +67,19 @@ export function CategoryEditor({
   categories,
   newCategoryColor,
   newCategoryInstallmentEndDate,
+  newCategoryIsCreditCard,
   newCategoryName,
   newCategoryPropagation,
   newCategorySortOrder,
   onChangeCategoryColor,
+  onChangeCategoryCreditCard,
   onChangeCategoryInstallmentEndDate,
   onChangeCategoryName,
   onChangeCategoryPropagation,
   onChangeCategorySortOrder,
   onChangeNewCategoryColor,
   onChangeNewCategoryInstallmentEndDate,
+  onChangeNewCategoryIsCreditCard,
   onChangeNewCategoryName,
   onChangeNewCategoryPropagation,
   onChangeNewCategorySortOrder,
@@ -159,6 +173,11 @@ export function CategoryEditor({
               />
             ) : null}
           </View>
+          <CreditCardRow
+            onChange={onChangeNewCategoryIsCreditCard}
+            propagation={newCategoryPropagation}
+            value={newCategoryIsCreditCard}
+          />
           <ActionButton label="Adicionar" onPress={onCreateCategory} />
         </View>
       )}
@@ -242,6 +261,13 @@ export function CategoryEditor({
                         />
                       ) : null}
                     </View>
+                    <CreditCardRow
+                      onChange={(value) =>
+                        onChangeCategoryCreditCard(category.id, value)
+                      }
+                      propagation={category.propagation}
+                      value={category.isCreditCard === true}
+                    />
                     <ActionButton
                       label="Excluir categoria"
                       onPress={() => confirmDeleteCategory(category)}
@@ -344,6 +370,37 @@ function ColorPicker({
         />
       ))}
     </View>
+  );
+}
+
+function CreditCardRow({
+  onChange,
+  propagation,
+  value,
+}: {
+  onChange: (value: boolean) => void;
+  propagation: string;
+  value: boolean;
+}) {
+  return (
+    <>
+      <View style={styles.settingRow}>
+        <Text style={styles.inputLabel}>Cartão de crédito:</Text>
+        <Switch
+          accessibilityLabel="Cartão de crédito"
+          onValueChange={onChange}
+          thumbColor={value ? colors.accent : colors.textSecondary}
+          trackColor={{ false: colors.surfaceMuted, true: colors.accent }}
+          value={value}
+        />
+      </View>
+      {value && propagation !== 'zero' ? (
+        <Text style={styles.inputLabel}>
+          Parcelas de compras podem ser copiadas para meses futuros. Use propagação
+          Zerado para cartões.
+        </Text>
+      ) : null}
+    </>
   );
 }
 
@@ -641,6 +698,17 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     height: 10,
     width: 10,
+  },
+  settingRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  inputLabel: {
+    color: colors.textSecondary,
+    flex: 1,
+    letterSpacing: 0,
+    ...typography.bodySmall,
   },
   badgesRow: {
     alignItems: 'center',

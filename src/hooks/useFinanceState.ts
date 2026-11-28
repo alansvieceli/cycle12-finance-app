@@ -41,6 +41,7 @@ export function useFinanceState() {
   const [newCategoryInstallmentEndDate, setNewCategoryInstallmentEndDate] =
     useState('');
   const [newCategoryColor, setNewCategoryColor] = useState('');
+  const [newCategoryIsCreditCard, setNewCategoryIsCreditCard] = useState(false);
   const [newAccountName, setNewAccountName] = useState('');
   const [newAccountDueDay, setNewAccountDueDay] = useState('');
   const [newAccountCategoryId, setNewAccountCategoryId] = useState('');
@@ -226,6 +227,7 @@ export function useFinanceState() {
     setNewCategoryPropagation('zero');
     setNewCategoryInstallmentEndDate('');
     setNewCategoryColor('');
+    setNewCategoryIsCreditCard(false);
     setNewAccountName('');
     setNewAccountDueDay('');
   }
@@ -259,6 +261,7 @@ export function useFinanceState() {
           {
             id: categoryId,
             color: newCategoryColor || suggestCategoryColor(currentState.categories),
+            isCreditCard: newCategoryIsCreditCard ? true : undefined,
             installmentEndDate:
               newCategoryPropagation === 'installment'
                 ? newCategoryInstallmentEndDate.trim()
@@ -280,6 +283,7 @@ export function useFinanceState() {
     setNewCategoryPropagation('zero');
     setNewCategoryInstallmentEndDate('');
     setNewCategoryColor('');
+    setNewCategoryIsCreditCard(false);
   }
 
   function updateCategoryName(categoryId: string, name: string) {
@@ -326,6 +330,17 @@ export function useFinanceState() {
                   ? propagation
                   : 'zero',
             }
+          : category,
+      ),
+    }));
+  }
+
+  function updateCategoryCreditCard(categoryId: string, isCreditCard: boolean) {
+    setFinanceState((currentState) => ({
+      ...currentState,
+      categories: currentState.categories.map((category) =>
+        category.id === categoryId
+          ? { ...category, isCreditCard: isCreditCard ? true : undefined }
           : category,
       ),
     }));
@@ -719,6 +734,7 @@ export function useFinanceState() {
       setNewAccountName,
       setNewCategoryColor,
       setNewCategoryInstallmentEndDate,
+      setNewCategoryIsCreditCard,
       setNewCategoryName,
       setNewCategoryPropagation,
       setNewCategorySortOrder,
@@ -736,6 +752,7 @@ export function useFinanceState() {
       updateCommitmentWarningThreshold,
       updateCurrentMonthExtraBalance,
       updateCategoryColor,
+      updateCategoryCreditCard,
       updateCategoryName,
       updateCategoryInstallmentEndDate,
       updateCategoryPropagation,
@@ -754,6 +771,7 @@ export function useFinanceState() {
       newAccountName,
       newCategoryColor,
       newCategoryInstallmentEndDate,
+      newCategoryIsCreditCard,
       newCategoryName,
       newCategoryPropagation,
       newCategorySortOrder,

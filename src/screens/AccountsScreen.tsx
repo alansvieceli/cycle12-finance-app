@@ -59,10 +59,12 @@ export function AccountsScreen({ finance, valuesHidden }: AccountsScreenProps) {
           categories={financeState.categories}
           newCategoryColor={formState.newCategoryColor}
           newCategoryInstallmentEndDate={formState.newCategoryInstallmentEndDate}
+          newCategoryIsCreditCard={formState.newCategoryIsCreditCard}
           newCategoryName={formState.newCategoryName}
           newCategoryPropagation={formState.newCategoryPropagation}
           newCategorySortOrder={formState.newCategorySortOrder}
           onChangeCategoryColor={actions.updateCategoryColor}
+          onChangeCategoryCreditCard={actions.updateCategoryCreditCard}
           onChangeCategoryInstallmentEndDate={actions.updateCategoryInstallmentEndDate}
           onChangeCategoryName={actions.updateCategoryName}
           onChangeCategoryPropagation={actions.updateCategoryPropagation}
@@ -71,6 +73,7 @@ export function AccountsScreen({ finance, valuesHidden }: AccountsScreenProps) {
           onChangeNewCategoryInstallmentEndDate={
             actions.setNewCategoryInstallmentEndDate
           }
+          onChangeNewCategoryIsCreditCard={actions.setNewCategoryIsCreditCard}
           onChangeNewCategoryName={actions.setNewCategoryName}
           onChangeNewCategoryPropagation={actions.setNewCategoryPropagation}
           onChangeNewCategorySortOrder={actions.setNewCategorySortOrder}

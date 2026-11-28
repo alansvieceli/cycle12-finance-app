@@ -7,4 +7,4 @@ Plan: `docs/plans/052-quick-purchase-plan.md`, Task 2 (steps, interfaces and tes
 
 ## Result
 
-_Not started._
+Done. `useFinanceState` has `newCategoryIsCreditCard` state (reset after create and on reset), `setNewCategoryIsCreditCard` and `updateCategoryCreditCard` (stores `true` or `undefined`); `createCategory` stores the flag. `CategoryEditor` renders a local `CreditCardRow` (switch row copied from Ajustes plus the propagation warning in hint style) in the create form and the expanded edit area, below the Propagação row. `AccountsScreen` wires the new props. Tests: `CategoryEditor.test.tsx` (4). Verified: typecheck, biome ci, knip:all and full jest (233 tests) pass.
