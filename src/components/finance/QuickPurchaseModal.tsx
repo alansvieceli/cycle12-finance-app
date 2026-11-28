@@ -19,7 +19,7 @@ import { colors } from '../../theme/colors';
 import { choiceChipStyles, modalFormStyles } from '../../theme/sharedStyles';
 import { typography } from '../../theme/typography';
 import type { FinanceState } from '../../types/finance';
-import { EditableAmountInput } from '../common/EditableAmountInput';
+import { AmountField } from '../common/AmountField';
 import { ModalShell } from '../common/ModalShell';
 import { SelectField } from '../common/SelectField';
 
@@ -165,16 +165,7 @@ export function QuickPurchaseModal({
       title="Nova compra"
       visible={visible}
     >
-      <View>
-        <Text style={styles.fieldLabel}>Valor da compra</Text>
-        <EditableAmountInput
-          autoFocus
-          immediate
-          onChangeValue={setAmount}
-          style={styles.amountInput}
-          value={amount}
-        />
-      </View>
+      <AmountField onChangeValue={setAmount} value={amount} />
 
       <View>
         <Text style={styles.fieldLabel}>Pagar com</Text>
@@ -264,10 +255,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     marginBottom: 4,
     ...typography.label,
-  },
-  amountInput: {
-    ...modalFormStyles.input,
-    textAlign: 'center',
   },
   chipTextDisabled: {
     color: colors.textSecondary,

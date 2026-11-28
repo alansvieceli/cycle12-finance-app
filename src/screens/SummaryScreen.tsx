@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Fragment, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { EditableAmountInput } from '../components/common/EditableAmountInput';
+import { AmountField } from '../components/common/AmountField';
 import { ModalShell } from '../components/common/ModalShell';
 import { GoalTag } from '../components/finance/GoalTag';
 import { HistoryCard } from '../components/finance/HistoryCard';
@@ -444,13 +444,7 @@ export function SummaryScreen({
                 title="Adicionar extra do mês"
                 visible={isExtraModalOpen}
               >
-                <EditableAmountInput
-                  autoFocus
-                  immediate
-                  onChangeValue={setExtraAmount}
-                  style={styles.modalInput}
-                  value={extraAmount}
-                />
+                <AmountField onChangeValue={setExtraAmount} value={extraAmount} />
                 <View style={styles.modalActions}>
                   <Pressable
                     onPress={() => setIsExtraModalOpen(false)}
@@ -686,10 +680,6 @@ const styles = StyleSheet.create({
     height: 32,
     justifyContent: 'center',
     width: 32,
-  },
-  modalInput: {
-    ...modalFormStyles.input,
-    textAlign: 'center',
   },
   modalConfirmButton: {
     ...modalFormStyles.confirmButton,
