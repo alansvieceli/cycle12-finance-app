@@ -1,5 +1,7 @@
 import { emptyFinanceState } from '../types/finance';
 import {
+  applyCardPurchase,
+  applyExtraIncomePurchase,
   buildAccountItemWithValueState,
   replaceMonthlyValuesForAccount,
 } from './useFinanceState';
@@ -180,5 +182,50 @@ describe('replaceMonthlyValuesForAccount', () => {
       year: 2026,
     });
     expect(result.paymentStatuses).toBe(stateWithMonthlyValues.paymentStatuses);
+  });
+});
+
+describe('applyCardPurchase', () => {
+  it('adds to existing values, creates missing ones and keeps statuses', () => {
+    const paymentStatuses = [
+      { accountItemId: 'acc-1', month: 6 as const, year: 2026, isPaid: true },
+    ];
+    const state = {
+      ...baseState,
+      paymentStatuses,
+      monthlyValues: [
+        { accountItemId: 'acc-1', month: 6 as const, year: 2026, amount: 100 },
+      ],
+    };
+    const result = applyCardPurchase(state, 'acc-1', [
+      { month: 6, year: 2026, amount: 50.5 },
+      { month: 7, year: 2026, amount: 20 },
+    ]);
+    expect(result.monthlyValues).toEqual([
+      { accountItemId: 'acc-1', month: 6, year: 2026, amount: 150.5 },
+      { accountItemId: 'acc-1', month: 7, year: 2026, amount: 20 },
+    ]);
+    expect(result.paymentStatuses).toBe(paymentStatuses);
+  });
+});
+
+describe('applyExtraIncomePurchase', () => {
+  const withBalance = {
+    ...baseState,
+    settings: { ...baseState.settings, currentMonthExtraBalance: 500 },
+  };
+
+  it('subtracts the amount', () => {
+    expect(
+      applyExtraIncomePurchase(withBalance, 200).settings.currentMonthExtraBalance,
+    ).toBe(300);
+    expect(
+      applyExtraIncomePurchase(withBalance, 500).settings.currentMonthExtraBalance,
+    ).toBe(0);
+  });
+
+  it('ignores invalid amounts', () => {
+    expect(applyExtraIncomePurchase(withBalance, 500.01)).toBe(withBalance);
+    expect(applyExtraIncomePurchase(withBalance, 0)).toBe(withBalance);
   });
 });
