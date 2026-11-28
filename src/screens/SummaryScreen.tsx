@@ -298,10 +298,10 @@ export function SummaryScreen({
                         setPurchaseModalKey((key) => key + 1);
                         setIsPurchaseModalOpen(true);
                       }}
-                      style={styles.purchaseButton}
+                      style={styles.addExtraButton}
                     >
                       <MaterialCommunityIcons
-                        color={colors.textPrimary}
+                        color={colors.accentText}
                         name="cart-plus"
                         size={18}
                       />
@@ -676,16 +676,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-  },
-  purchaseButton: {
-    alignItems: 'center',
-    backgroundColor: colors.surfaceMuted,
-    borderColor: colors.borderStrong,
-    borderRadius: 999,
-    borderWidth: 1,
-    height: 32,
-    justifyContent: 'center',
-    width: 32,
   },
   addExtraButton: {
     alignItems: 'center',

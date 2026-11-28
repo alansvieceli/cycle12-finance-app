@@ -88,11 +88,9 @@ quick extra "+" (`addExtraButton`) from spec 031:
 - `balanceRow` keeps `justifyContent: 'space-between'`; the right side becomes
   a row (`flexDirection: 'row'`, `gap: 8`, `alignItems: 'center'`) holding the
   new button and then the existing "+", which stays the rightmost element.
-- The new button uses the same 32×32 circular shape as `addExtraButton`
-  (`borderRadius: 999`), but in the secondary look so the two actions are
-  distinguishable: `backgroundColor: colors.surfaceMuted`, `borderWidth: 1`,
-  `borderColor: colors.borderStrong`, icon `MaterialCommunityIcons`
-  `cart-plus`, size 18, color `colors.textPrimary`.
+- The new button reuses the `addExtraButton` style (32×32 orange circle,
+  `colors.accent`), so both actions look the same; icon
+  `MaterialCommunityIcons` `cart-plus`, size 18, color `colors.accentText`.
 - `accessibilityLabel="Nova compra"` (the button has no visible text, like
   the "+").
 - Tapping it resets the modal state and opens the modal.
