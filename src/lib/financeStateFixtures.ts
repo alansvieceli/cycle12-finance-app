@@ -1,4 +1,4 @@
-import type { FinanceState } from '../types/finance';
+import type { FinanceState, PurchaseRecord } from '../types/finance';
 
 /** Builds the canonical sample finance state used by storage and backup tests. */
 export function buildSampleFinanceState(
@@ -50,6 +50,27 @@ export function buildSampleFinanceState(
       windowStartYear: 2026,
       ...settingsOverrides,
     },
+    purchases: [],
     subscriptions: [],
+  };
+}
+
+/** Builds a December 2026 Nubank card purchase record for purchase UI tests. */
+export function buildPurchaseRecord(
+  overrides: Partial<PurchaseRecord> = {},
+): PurchaseRecord {
+  return {
+    id: 'p',
+    date: '2026-12-04',
+    month: 12,
+    year: 2026,
+    amount: 100,
+    method: 'card',
+    label: 'NU',
+    accountItemId: 'nu',
+    installments: 3,
+    invoiceMonth: 1,
+    invoiceYear: 2027,
+    ...overrides,
   };
 }

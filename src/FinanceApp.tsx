@@ -4,6 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { AppLockOverlay } from './components/common/AppLockOverlay';
 import { TabBar, type TabItem } from './components/common/TabBar';
 import { CurrentMonthPaymentChecklist } from './components/finance/CurrentMonthPaymentChecklist';
+import { PurchaseHistoryView } from './components/finance/PurchaseHistoryView';
 import { useAppLock } from './hooks/useAppLock';
 import { useFinanceState } from './hooks/useFinanceState';
 import { useReminders } from './hooks/useReminders';
@@ -34,6 +35,7 @@ export function FinanceApp() {
   const reminders = useReminders();
   const [activeTab, setActiveTab] = useState<AppTab>('summary');
   const [isPaymentViewOpen, setIsPaymentViewOpen] = useState(false);
+  const [isPurchaseViewOpen, setIsPurchaseViewOpen] = useState(false);
   const [valuesHidden, setValuesHidden] = useState(false);
   const projectionMonths = useMemo(
     () =>
@@ -100,6 +102,7 @@ export function FinanceApp() {
   function changeTab(tab: AppTab) {
     setActiveTab(tab);
     setIsPaymentViewOpen(false);
+    setIsPurchaseViewOpen(false);
   }
 
   return (
@@ -143,13 +146,26 @@ export function FinanceApp() {
           />
         ) : null}
 
-        {activeTab === 'summary' && !isPaymentViewOpen ? (
+        {activeTab === 'summary' && isPurchaseViewOpen && currentProjectionMonth ? (
+          <PurchaseHistoryView
+            current={{
+              month: currentProjectionMonth.month,
+              year: currentProjectionMonth.year,
+            }}
+            onClose={() => setIsPurchaseViewOpen(false)}
+            purchases={finance.financeState.purchases}
+            valuesHidden={valuesHidden}
+          />
+        ) : null}
+
+        {activeTab === 'summary' && !isPaymentViewOpen && !isPurchaseViewOpen ? (
           <SummaryScreen
             financeState={finance.financeState}
             onAddCardPurchase={finance.actions.addCardPurchase}
             onAddExtra={finance.actions.addCurrentMonthExtraBalance}
             onAddExtraIncomePurchase={finance.actions.addExtraIncomePurchase}
             onOpenPayments={() => setIsPaymentViewOpen(true)}
+            onOpenPurchases={() => setIsPurchaseViewOpen(true)}
             projectionMonths={visibleProjectionMonths}
             valuesHidden={valuesHidden}
           />

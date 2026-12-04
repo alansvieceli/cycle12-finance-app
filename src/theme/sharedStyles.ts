@@ -185,3 +185,58 @@ export const choiceChipStyles = StyleSheet.create({
     color: colors.accentText,
   },
 });
+
+/** Summary shortcut cards (Pagamentos do mês, Compras do mês). */
+export const shortcutCardStyles = StyleSheet.create({
+  card: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'space-between',
+    minHeight: 92,
+    padding: 18,
+  },
+  left: {
+    flex: 1,
+    gap: 6,
+  },
+  progressTrack: {
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: 999,
+    height: 6,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    backgroundColor: colors.positive,
+    borderRadius: 999,
+    height: '100%',
+  },
+  title: {
+    color: colors.textPrimary,
+    letterSpacing: 0,
+    ...typography.sectionTitle,
+  },
+  hint: {
+    color: colors.textSecondary,
+    letterSpacing: 0,
+    marginTop: 5,
+    ...typography.bodySmall,
+  },
+  button: {
+    alignItems: 'center',
+    backgroundColor: colors.accent,
+    borderRadius: 12,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 12,
+  },
+  buttonText: {
+    color: colors.accentText,
+    letterSpacing: 0,
+    ...typography.button,
+  },
+});

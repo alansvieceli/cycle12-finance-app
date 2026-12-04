@@ -5,10 +5,12 @@ import {
   createDefaultFinanceSettings,
   type FinanceSettings,
   type FinanceState,
+  type LastPurchaseChoice,
   type MonthHistoryEntry,
   type MonthlyPaymentStatus,
   type MonthlyValue,
   type MonthNumber,
+  type PurchaseRecord,
   type Subscription,
 } from '../types/finance';
 import { clampVisibleMonthCount } from './inputParsers';
@@ -21,6 +23,7 @@ export function normalizeFinanceState(financeState: FinanceState): FinanceState 
       ? financeState.monthHistory
       : [],
     paymentStatuses: financeState.paymentStatuses ?? [],
+    purchases: Array.isArray(financeState.purchases) ? financeState.purchases : [],
     settings: normalizeSettings(financeState.settings),
     subscriptions: Array.isArray(financeState.subscriptions)
       ? financeState.subscriptions
@@ -55,7 +58,11 @@ function normalizeSettings(
   const defaultSettings = createDefaultFinanceSettings();
   const summaryVisibleMonthCount =
     settings?.summaryVisibleMonthCount ?? settings?.visibleMonthCount;
-  const { visibleMonthCount: _visibleMonthCount, ...currentSettings } = settings ?? {};
+  const {
+    visibleMonthCount: _visibleMonthCount,
+    lastPurchaseChoice,
+    ...currentSettings
+  } = settings ?? {};
 
   return {
     ...defaultSettings,
@@ -63,6 +70,7 @@ function normalizeSettings(
     summaryVisibleMonthCount: clampVisibleMonthCount(summaryVisibleMonthCount),
     windowStartYear: normalizeYear(settings?.windowStartYear, defaultSettings),
     windowStartMonth: normalizeMonth(settings?.windowStartMonth, defaultSettings),
+    lastPurchaseChoice: sanitizeLastPurchaseChoice(lastPurchaseChoice),
   };
 }
 
@@ -140,6 +148,7 @@ export function buildResetFinanceState(): FinanceState {
     monthHistory: [],
     monthlyValues: [],
     paymentStatuses: [],
+    purchases: [],
     settings: defaultSettings,
     subscriptions: [],
   };
@@ -286,6 +295,7 @@ function validateFinanceState(value: unknown): FinanceState {
     monthHistory,
     monthlyValues,
     paymentStatuses,
+    purchases: validatePurchases(value.purchases),
     settings,
     subscriptions,
   });
@@ -319,6 +329,88 @@ function validateSubscriptions(value: unknown): Subscription[] {
       name: validateString(subscription.name, 'Assinatura sem nome válido.'),
       tag: typeof subscription.tag === 'string' ? subscription.tag : undefined,
     };
+  });
+}
+
+function isMonthNumber(value: unknown): value is MonthNumber {
+  return (
+    typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 12
+  );
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value : undefined;
+}
+
+function validInstallments(value: unknown): number | undefined {
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= 12
+    ? value
+    : undefined;
+}
+
+/** Never throws: an invalid choice is dropped so the restore still succeeds. */
+function sanitizeLastPurchaseChoice(value: unknown): LastPurchaseChoice | undefined {
+  if (!isRecord(value) || (value.method !== 'card' && value.method !== 'extra')) {
+    return undefined;
+  }
+
+  return {
+    method: value.method,
+    accountItemId: optionalString(value.accountItemId),
+    invoice:
+      value.invoice === 'current' || value.invoice === 'next'
+        ? value.invoice
+        : undefined,
+    installments: validInstallments(value.installments),
+  };
+}
+
+/** Unlike the other validators, malformed records are dropped instead of failing the restore. */
+function validatePurchases(value: unknown): PurchaseRecord[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.flatMap((record): PurchaseRecord[] => {
+    if (
+      !isRecord(record) ||
+      !optionalString(record.id) ||
+      typeof record.date !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(record.date) ||
+      !isMonthNumber(record.month) ||
+      !Number.isInteger(record.year) ||
+      typeof record.amount !== 'number' ||
+      !Number.isFinite(record.amount) ||
+      record.amount <= 0 ||
+      (record.method !== 'card' && record.method !== 'extra') ||
+      !optionalString(record.label)
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        id: record.id as string,
+        date: record.date,
+        month: record.month,
+        year: record.year as number,
+        amount: record.amount,
+        method: record.method,
+        label: record.label as string,
+        accountItemId: optionalString(record.accountItemId),
+        accountName: optionalString(record.accountName),
+        installments: validInstallments(record.installments),
+        invoiceMonth: isMonthNumber(record.invoiceMonth)
+          ? record.invoiceMonth
+          : undefined,
+        invoiceYear: Number.isInteger(record.invoiceYear)
+          ? (record.invoiceYear as number)
+          : undefined,
+      },
+    ];
   });
 }
 
@@ -437,6 +529,7 @@ function validateSettings(value: unknown): FinanceSettings {
       value.windowStartYear === undefined
         ? defaultSettings.windowStartYear
         : validateNumber(value.windowStartYear, 'Ano da janela inválido.'),
+    lastPurchaseChoice: sanitizeLastPurchaseChoice(value.lastPurchaseChoice),
   };
 }
 

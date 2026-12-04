@@ -13,6 +13,7 @@ const baseState = {
   ],
 };
 
+const meta = { id: 'purchase-1', date: '2026-06-15' };
 const projectionMonth = { month: 6 as const, year: 2026 };
 
 describe('buildAccountItemWithValueState', () => {
@@ -197,15 +198,71 @@ describe('applyCardPurchase', () => {
         { accountItemId: 'acc-1', month: 6 as const, year: 2026, amount: 100 },
       ],
     };
-    const result = applyCardPurchase(state, 'acc-1', [
-      { month: 6, year: 2026, amount: 50.5 },
-      { month: 7, year: 2026, amount: 20 },
-    ]);
+    const result = applyCardPurchase(
+      state,
+      {
+        accountItemId: 'acc-1',
+        invoice: 'next',
+        entries: [
+          { month: 6, year: 2026, amount: 50.5 },
+          { month: 7, year: 2026, amount: 20 },
+        ],
+      },
+      meta,
+    );
     expect(result.monthlyValues).toEqual([
       { accountItemId: 'acc-1', month: 6, year: 2026, amount: 150.5 },
       { accountItemId: 'acc-1', month: 7, year: 2026, amount: 20 },
     ]);
     expect(result.paymentStatuses).toBe(paymentStatuses);
+  });
+
+  it('records the purchase and remembers the choice', () => {
+    const state = {
+      ...baseState,
+      accountItems: [
+        { id: 'acc-1', categoryId: 'cat-1', name: 'Nubank', dueDay: 1, sortOrder: 0 },
+      ],
+      settings: {
+        ...baseState.settings,
+        windowStartMonth: 6 as const,
+        windowStartYear: 2026,
+      },
+    };
+    const result = applyCardPurchase(
+      state,
+      {
+        accountItemId: 'acc-1',
+        invoice: 'next',
+        entries: [
+          { month: 7, year: 2026, amount: 0.1 },
+          { month: 8, year: 2026, amount: 0.2 },
+        ],
+      },
+      meta,
+    );
+    expect(result.purchases).toEqual([
+      {
+        id: 'purchase-1',
+        date: '2026-06-15',
+        month: 6,
+        year: 2026,
+        amount: 0.3,
+        method: 'card',
+        label: 'NU',
+        accountItemId: 'acc-1',
+        accountName: 'Nubank',
+        installments: 2,
+        invoiceMonth: 7,
+        invoiceYear: 2026,
+      },
+    ]);
+    expect(result.settings.lastPurchaseChoice).toEqual({
+      method: 'card',
+      accountItemId: 'acc-1',
+      invoice: 'next',
+      installments: 2,
+    });
   });
 });
 
@@ -217,10 +274,12 @@ describe('applyExtraIncomePurchase', () => {
 
   it('subtracts the amount', () => {
     expect(
-      applyExtraIncomePurchase(withBalance, 200).settings.currentMonthExtraBalance,
+      applyExtraIncomePurchase(withBalance, 200, meta).settings
+        .currentMonthExtraBalance,
     ).toBe(300);
     expect(
-      applyExtraIncomePurchase(withBalance, 500).settings.currentMonthExtraBalance,
+      applyExtraIncomePurchase(withBalance, 500, meta).settings
+        .currentMonthExtraBalance,
     ).toBe(0);
   });
 
@@ -231,12 +290,44 @@ describe('applyExtraIncomePurchase', () => {
     };
 
     expect(
-      applyExtraIncomePurchase(floaty, 300.3).settings.currentMonthExtraBalance,
+      applyExtraIncomePurchase(floaty, 300.3, meta).settings.currentMonthExtraBalance,
     ).toBe(0);
   });
 
+  it('records an RE purchase keeping the previous card choice', () => {
+    const previous = {
+      method: 'card' as const,
+      accountItemId: 'acc-1',
+      invoice: 'next' as const,
+      installments: 3,
+    };
+    const result = applyExtraIncomePurchase(
+      {
+        ...withBalance,
+        settings: { ...withBalance.settings, lastPurchaseChoice: previous },
+      },
+      200,
+      meta,
+    );
+    expect(result.purchases).toEqual([
+      {
+        id: 'purchase-1',
+        date: '2026-06-15',
+        month: withBalance.settings.windowStartMonth,
+        year: withBalance.settings.windowStartYear,
+        amount: 200,
+        method: 'extra',
+        label: 'RE',
+      },
+    ]);
+    expect(result.settings.lastPurchaseChoice).toEqual({
+      ...previous,
+      method: 'extra',
+    });
+  });
+
   it('ignores invalid amounts', () => {
-    expect(applyExtraIncomePurchase(withBalance, 500.01)).toBe(withBalance);
-    expect(applyExtraIncomePurchase(withBalance, 0)).toBe(withBalance);
+    expect(applyExtraIncomePurchase(withBalance, 500.01, meta)).toBe(withBalance);
+    expect(applyExtraIncomePurchase(withBalance, 0, meta)).toBe(withBalance);
   });
 });

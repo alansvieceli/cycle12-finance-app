@@ -106,6 +106,64 @@ describe('financeBackup', () => {
     expect(normalized.categories[0]?.isCreditCard).toBe(true);
   });
 
+  it('preserves the credit card mark across a backup round trip', async () => {
+    const stateWithCard: FinanceState = {
+      ...sampleState,
+      categories: [{ ...sampleState.categories[0], isCreditCard: true }],
+    };
+    const envelope = await createBackupEnvelope(
+      stateWithCard,
+      testHash,
+      '2026-06-05T12:00:00.000Z',
+    );
+
+    const restoredState = await parseAndValidateBackupContent(
+      serializeBackupEnvelope(envelope),
+      testHash,
+    );
+
+    expect(restoredState.categories).toEqual(stateWithCard.categories);
+  });
+
+  it('restores a backup without the credit card mark as not a card', async () => {
+    const restoredState = await parseAndValidateBackupContent(
+      buildEnvelopeJson(buildDataWithAccount({})),
+      testHash,
+    );
+
+    expect(restoredState.categories[0]?.isCreditCard).toBeUndefined();
+  });
+
+  it('drops a non-true credit card mark', async () => {
+    const restoredState = await parseAndValidateBackupContent(
+      buildEnvelopeJson(
+        buildDataWithAccount({
+          categories: [
+            {
+              id: 'c1',
+              isCreditCard: 'yes',
+              name: 'Cat',
+              propagation: 'zero',
+              sortOrder: 0,
+            },
+          ],
+        }),
+      ),
+      testHash,
+    );
+
+    expect(restoredState.categories[0]?.isCreditCard).toBeUndefined();
+  });
+
+  it('keeps the credit card mark when normalizing stored state', () => {
+    const normalized = normalizeFinanceState({
+      ...sampleState,
+      categories: [{ ...sampleState.categories[0], isCreditCard: true }],
+    });
+
+    expect(normalized.categories[0]?.isCreditCard).toBe(true);
+  });
+
   it('preserves the review mark across a backup round trip', async () => {
     const reviewedState: FinanceState = {
       ...sampleState,
@@ -280,6 +338,7 @@ describe('financeBackup', () => {
       monthHistory: [],
       monthlyValues: [],
       paymentStatuses: [],
+      purchases: [],
       settings: {
         commitmentDangerThreshold: 90,
         commitmentWarningThreshold: 70,
@@ -738,5 +797,112 @@ describe('validateFinanceState — field errors', () => {
     );
 
     expect(restoredState.monthHistory).toEqual([]);
+  });
+
+  describe('purchases', () => {
+    const card = {
+      accountItemId: 'a1',
+      accountName: 'Nubank',
+      amount: 2340.45,
+      date: '2026-12-04',
+      id: 'p1',
+      installments: 3,
+      invoiceMonth: 1,
+      invoiceYear: 2027,
+      label: 'NU',
+      method: 'card',
+      month: 12,
+      year: 2026,
+    };
+    const extra = {
+      amount: 300,
+      date: '2026-12-02',
+      id: 'p2',
+      label: 'RE',
+      method: 'extra',
+      month: 12,
+      year: 2026,
+    };
+    const restore = (data: unknown) =>
+      parseAndValidateBackupContent(buildEnvelopeJson(data), testHash);
+
+    it('round-trips purchases and the last purchase choice', async () => {
+      const state = {
+        ...sampleState,
+        purchases: [card, extra],
+        settings: {
+          ...sampleState.settings,
+          lastPurchaseChoice: {
+            accountItemId: 'a1',
+            installments: 3,
+            invoice: 'next',
+            method: 'card',
+          },
+        },
+      } as FinanceState;
+      const envelope = await createBackupEnvelope(state, testHash);
+      const restored = await parseAndValidateBackupContent(
+        serializeBackupEnvelope(envelope),
+        testHash,
+      );
+
+      expect(restored.purchases).toEqual(state.purchases);
+      expect(restored.settings.lastPurchaseChoice).toEqual(
+        state.settings.lastPurchaseChoice,
+      );
+    });
+
+    it('restores a backup without purchases', async () => {
+      const restored = await restore(validData);
+
+      expect(restored.purchases).toEqual([]);
+      expect(restored.settings.lastPurchaseChoice).toBeUndefined();
+    });
+
+    it('drops malformed purchase records', async () => {
+      const restored = await restore({
+        ...validData,
+        purchases: [card, { amount: -1, id: 'x' }, 'junk'],
+      });
+
+      expect(restored.purchases).toEqual([card]);
+    });
+
+    it('requires integer years on purchase records', async () => {
+      const restored = await restore({
+        ...validData,
+        purchases: [
+          { ...extra, id: 'bad', year: 2026.5 },
+          { ...card, invoiceYear: 2026.5 },
+        ],
+      });
+
+      expect(restored.purchases).toEqual([{ ...card, invoiceYear: undefined }]);
+    });
+
+    it('drops a malformed last purchase choice', async () => {
+      const restored = await restore({
+        ...validData,
+        settings: { ...validData.settings, lastPurchaseChoice: { method: 'cash' } },
+      });
+
+      expect(restored.settings.lastPurchaseChoice).toBeUndefined();
+      expect(restored.settings.monthlySalary).toBe(validData.settings.monthlySalary);
+    });
+
+    it('normalizes stored state without purchases', () => {
+      const { purchases: _purchases, ...withoutPurchases } = sampleState;
+
+      expect(normalizeFinanceState(withoutPurchases as FinanceState).purchases).toEqual(
+        [],
+      );
+    });
+
+    it('clears purchases and the last choice on reset', () => {
+      const reset = buildResetFinanceState();
+
+      expect(reset.purchases).toEqual([]);
+      expect(reset.settings.lastPurchaseChoice).toBeUndefined();
+    });
   });
 });

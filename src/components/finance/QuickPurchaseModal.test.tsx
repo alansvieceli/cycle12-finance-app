@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { currencyFormatter } from '../../lib/formatters';
 import { emptyFinanceState, type FinanceState } from '../../types/finance';
@@ -86,11 +87,15 @@ describe('QuickPurchaseModal', () => {
 
     fireEvent.press(screen.getByText('Lançar compra'));
 
-    expect(onAddCardPurchase).toHaveBeenCalledWith('nubank', [
-      { amount: 33.34, month: 12, year: 2026 },
-      { amount: 33.33, month: 1, year: 2027 },
-      { amount: 33.33, month: 2, year: 2027 },
-    ]);
+    expect(onAddCardPurchase).toHaveBeenCalledWith({
+      accountItemId: 'nubank',
+      invoice: 'next',
+      entries: [
+        { amount: 33.34, month: 12, year: 2026 },
+        { amount: 33.33, month: 1, year: 2027 },
+        { amount: 33.33, month: 2, year: 2027 },
+      ],
+    });
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -204,5 +209,93 @@ describe('QuickPurchaseModal', () => {
     selectInstallments('3x');
 
     expect(screen.getByText('1x de R$ •••• + 2x de R$ ••••')).toBeOnTheScreen();
+  });
+
+  describe('last choice', () => {
+    const twoCards: FinanceState = {
+      ...financeState,
+      accountItems: [
+        ...financeState.accountItems,
+        { categoryId: 'cards', dueDay: 8, id: 'inter', name: 'Inter', sortOrder: 2 },
+      ],
+    };
+
+    it('opens with the saved choice', () => {
+      renderModal({
+        financeState: {
+          ...twoCards,
+          settings: {
+            ...twoCards.settings,
+            lastPurchaseChoice: {
+              accountItemId: 'inter',
+              installments: 3,
+              invoice: 'next',
+              method: 'card',
+            },
+          },
+        },
+      });
+
+      expect(screen.getByText('Inter')).toBeOnTheScreen();
+      expect(chip(/^Próxima/)).toBeSelected();
+      expect(screen.getByText('3x')).toBeOnTheScreen();
+      expect(screen.getByPlaceholderText('0,00')).toBeOnTheScreen();
+      expect(screen.queryByText('Nubank')).toBeNull();
+    });
+
+    it('falls back when the saved card is gone', () => {
+      renderModal({
+        financeState: {
+          ...twoCards,
+          settings: {
+            ...twoCards.settings,
+            lastPurchaseChoice: {
+              accountItemId: 'deleted',
+              invoice: 'next',
+              method: 'card',
+            },
+          },
+        },
+      });
+
+      expect(screen.getByText('Nubank')).toBeOnTheScreen();
+    });
+
+    it('confirms with the chosen invoice', () => {
+      const { onAddCardPurchase } = renderModal({
+        financeState: {
+          ...twoCards,
+          settings: {
+            ...twoCards.settings,
+            lastPurchaseChoice: {
+              accountItemId: 'inter',
+              invoice: 'next',
+              method: 'card',
+            },
+          },
+        },
+      });
+
+      typeAmount('1000');
+      fireEvent.press(screen.getByText('Lançar compra'));
+
+      expect(onAddCardPurchase).toHaveBeenCalledWith({
+        accountItemId: 'inter',
+        entries: [{ amount: 10, month: 12, year: 2026 }],
+        invoice: 'next',
+      });
+    });
+  });
+
+  it('gives cancel and confirm the same width', () => {
+    renderModal();
+
+    for (const label of ['Cancelar', 'Lançar compra']) {
+      const pressable = screen.getByText(label).parent?.parent;
+      expect(StyleSheet.flatten(pressable?.props.style)).toMatchObject({
+        flexBasis: 0,
+        flexGrow: 1,
+      });
+    }
   });
 });

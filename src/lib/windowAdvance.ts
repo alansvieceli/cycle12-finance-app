@@ -89,6 +89,10 @@ function advanceWindowOneStep(state: FinanceState): FinanceState {
     paymentStatuses: state.paymentStatuses.filter(
       (paymentStatus) => !isSameMonth(paymentStatus, oldestMonth),
     ),
+    purchases: state.purchases.filter(
+      (purchase) =>
+        toMonthIndex(purchase) >= toMonthIndex(nextWindowStart) - MAX_HISTORY_ENTRIES,
+    ),
     settings: {
       ...state.settings,
       windowStartYear: nextWindowStart.year,

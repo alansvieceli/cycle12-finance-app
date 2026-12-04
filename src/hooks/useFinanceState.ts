@@ -15,9 +15,12 @@ import {
   type MonthlyValueAdjustmentOperation,
 } from '../lib/monthlyValueAdjustments';
 import {
+  type CardPurchaseInput,
   exceedsExtraBalance,
-  type PurchaseEntry,
+  getPurchaseLabel,
+  type PurchaseMeta,
   subtractExtraBalance,
+  toLocalDateKey,
 } from '../lib/purchase';
 import {
   sortAccountItems,
@@ -600,14 +603,16 @@ export function useFinanceState() {
     });
   }
 
-  function addCardPurchase(accountItemId: string, entries: PurchaseEntry[]) {
-    setFinanceState((currentState) =>
-      applyCardPurchase(currentState, accountItemId, entries),
-    );
+  function addCardPurchase(purchase: CardPurchaseInput) {
+    const meta = { id: createId('purchase'), date: toLocalDateKey(new Date()) };
+    setFinanceState((currentState) => applyCardPurchase(currentState, purchase, meta));
   }
 
   function addExtraIncomePurchase(amount: number) {
-    setFinanceState((currentState) => applyExtraIncomePurchase(currentState, amount));
+    const meta = { id: createId('purchase'), date: toLocalDateKey(new Date()) };
+    setFinanceState((currentState) =>
+      applyExtraIncomePurchase(currentState, amount, meta),
+    );
   }
 
   function createAccountItemAndSetValue(
@@ -842,9 +847,20 @@ export function buildAccountItemWithValueState(
 /** @internal */
 export function applyCardPurchase(
   state: FinanceState,
-  accountItemId: string,
-  entries: PurchaseEntry[],
+  { accountItemId, entries, invoice }: CardPurchaseInput,
+  meta: PurchaseMeta,
 ): FinanceState {
+  const accountName = state.accountItems.find(
+    (item) => item.id === accountItemId,
+  )?.name;
+  const {
+    windowStartMonth: month,
+    windowStartYear: year,
+    lastPurchaseChoice,
+  } = state.settings;
+  const amount =
+    entries.reduce((cents, entry) => cents + Math.round(entry.amount * 100), 0) / 100;
+
   return {
     ...state,
     monthlyValues: entries.reduce(
@@ -858,6 +874,32 @@ export function applyCardPurchase(
         ),
       state.monthlyValues,
     ),
+    purchases: [
+      ...state.purchases,
+      {
+        ...meta,
+        month,
+        year,
+        amount,
+        method: 'card',
+        label: getPurchaseLabel('card', accountName),
+        accountItemId,
+        accountName,
+        installments: entries.length,
+        invoiceMonth: entries[0]?.month,
+        invoiceYear: entries[0]?.year,
+      },
+    ],
+    settings: {
+      ...state.settings,
+      lastPurchaseChoice: {
+        ...lastPurchaseChoice,
+        method: 'card',
+        accountItemId,
+        invoice,
+        installments: entries.length,
+      },
+    },
   };
 }
 
@@ -865,22 +907,33 @@ export function applyCardPurchase(
 export function applyExtraIncomePurchase(
   state: FinanceState,
   amount: number,
+  meta: PurchaseMeta,
 ): FinanceState {
-  if (
-    amount <= 0 ||
-    exceedsExtraBalance(amount, state.settings.currentMonthExtraBalance)
-  ) {
+  const { settings } = state;
+  if (amount <= 0 || exceedsExtraBalance(amount, settings.currentMonthExtraBalance)) {
     return state;
   }
 
   return {
     ...state,
+    purchases: [
+      ...state.purchases,
+      {
+        ...meta,
+        month: settings.windowStartMonth,
+        year: settings.windowStartYear,
+        amount,
+        method: 'extra',
+        label: getPurchaseLabel('extra'),
+      },
+    ],
     settings: {
-      ...state.settings,
+      ...settings,
       currentMonthExtraBalance: subtractExtraBalance(
-        state.settings.currentMonthExtraBalance,
+        settings.currentMonthExtraBalance,
         amount,
       ),
+      lastPurchaseChoice: { ...settings.lastPurchaseChoice, method: 'extra' },
     },
   };
 }

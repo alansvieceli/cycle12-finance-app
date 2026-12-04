@@ -1,4 +1,4 @@
-import type { FinanceState } from '../types/finance';
+import type { FinanceState, MonthNumber, PurchaseRecord } from '../types/finance';
 import { advanceWindow, shouldAdvanceWindow } from './windowAdvance';
 
 const baseState: FinanceState = {
@@ -55,6 +55,7 @@ const baseState: FinanceState = {
     { accountItemId: 'card', amount: 500, month: 5, year: 2027 },
     { accountItemId: 'loan', amount: 200, month: 5, year: 2027 },
   ],
+  purchases: [],
   paymentStatuses: [
     { accountItemId: 'rent', isPaid: true, month: 6, year: 2026 },
     { accountItemId: 'card', isPaid: true, month: 7, year: 2026 },
@@ -339,5 +340,42 @@ describe('windowAdvance', () => {
     const stateAfterDeletion: FinanceState = { ...advancedState, subscriptions: [] };
 
     expect(stateAfterDeletion.monthHistory[0].subscriptionsTotal).toBe(5590);
+  });
+
+  describe('purchase retention', () => {
+    const purchase = (
+      id: string,
+      year: number,
+      month: MonthNumber,
+    ): PurchaseRecord => ({
+      amount: 10,
+      date: `${year}-${String(month).padStart(2, '0')}-01`,
+      id,
+      label: 'RE',
+      method: 'extra',
+      month,
+      year,
+    });
+    const withPurchases = (): FinanceState => ({
+      ...baseState,
+      purchases: [
+        purchase('old', 2025, 12),
+        purchase('edge', 2026, 1),
+        purchase('new', 2026, 12),
+      ],
+      settings: { ...baseState.settings, windowStartMonth: 12, windowStartYear: 2026 },
+    });
+
+    it('prunes purchases older than 12 months before the new window start', () => {
+      const advanced = advanceWindow(withPurchases(), 2027, 1);
+
+      expect(advanced.purchases.map((p) => p.id)).toEqual(['edge', 'new']);
+    });
+
+    it('prunes across a multi-month advance', () => {
+      const advanced = advanceWindow(withPurchases(), 2027, 3);
+
+      expect(advanced.purchases.map((p) => p.id)).toEqual(['new']);
+    });
   });
 });

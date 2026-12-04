@@ -51,6 +51,7 @@ For deeper project and agent context, read `docs/app-context.md`.
 - Treats credit card bills as manually editable monthly totals.
 - Lets the user mark a category as a credit card in Cadastros; accounts in those categories are the cards offered by `Nova compra`.
 - Registers a purchase from the Resumo balance panel (`Nova compra`, cart button): paid by credit card, it is split into 1-12 installments (cents remainder on the first) added to the card account's monthly values starting at the current invoice (offered only while that month is unpaid) or the next one; paid with `Renda extra`, it is subtracted from the current month extra balance and blocked when it exceeds that balance.
+- `Nova compra` remembers the last method, card, invoice and installments (kept with the finance data and the backup) and its two buttons have equal width. Every confirmed purchase is also recorded (full amount, card or `Renda extra`, initials label), kept for 12 months and included in the `.c12f` backup; the Resumo `Compras do mês` card shows the month total, count and one bar per source, and `Detalhes` opens `Compras` with the month list and expandable past months.
 - Uses the Cycle12 Finance `12` logo for the Android launcher icon and native splash screen.
 - Offers optional biometric app lock from Ajustes, disabled by default.
 - Offers optional local due-date reminder notifications from Ajustes, disabled by default.

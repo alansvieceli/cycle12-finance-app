@@ -32,6 +32,7 @@ const financeState: FinanceState = {
     { accountItemId: 'sub-item', amount: 100, month: 6, year: 2026 },
   ],
   paymentStatuses: [],
+  purchases: [],
   settings: {
     currentMonthExtraBalance: 500,
     monthlySalary: 3000,

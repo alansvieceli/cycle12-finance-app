@@ -5,27 +5,27 @@ import { getCategoryName } from '../../lib/financeCalculations';
 import { formatMonthLabel } from '../../lib/formatters';
 import {
   buildCardPurchaseEntries,
+  type CardPurchaseInput,
   exceedsExtraBalance,
   formatInstallmentPreview,
   getInvoiceMonth,
   getMaxPurchaseInstallments,
   isCurrentInvoiceAvailable,
-  type PurchaseEntry,
-  type PurchaseInvoice,
+  resolveInitialPurchaseChoice,
   splitPurchaseAmount,
 } from '../../lib/purchase';
 import { sortAccountItems } from '../../lib/sorting';
 import { colors } from '../../theme/colors';
 import { choiceChipStyles, modalFormStyles } from '../../theme/sharedStyles';
 import { typography } from '../../theme/typography';
-import type { FinanceState } from '../../types/finance';
+import type { FinanceState, PurchaseInvoice } from '../../types/finance';
 import { AmountField } from '../common/AmountField';
 import { ModalShell } from '../common/ModalShell';
 import { SelectField } from '../common/SelectField';
 
 type QuickPurchaseModalProps = {
   financeState: FinanceState;
-  onAddCardPurchase: (accountItemId: string, entries: PurchaseEntry[]) => void;
+  onAddCardPurchase: (purchase: CardPurchaseInput) => void;
   onAddExtraIncomePurchase: (amount: number) => void;
   onClose: () => void;
   valuesHidden: boolean;
@@ -99,19 +99,13 @@ export function QuickPurchaseModal({
       categories.find((category) => category.id === accountItem.categoryId)
         ?.isCreditCard === true,
   );
-  const firstCardId = cards[0]?.id ?? '';
+  const initial = resolveInitialPurchaseChoice(financeState, cards);
 
   const [amount, setAmount] = useState(0);
-  const [method, setMethod] = useState<PaymentMethod>(
-    cards.length > 0 ? 'card' : 'extra',
-  );
-  const [accountItemId, setAccountItemId] = useState(firstCardId);
-  const [invoice, setInvoice] = useState<PurchaseInvoice>(() =>
-    firstCardId && isCurrentInvoiceAvailable(financeState, firstCardId)
-      ? 'current'
-      : 'next',
-  );
-  const [installments, setInstallments] = useState(1);
+  const [method, setMethod] = useState<PaymentMethod>(initial.method);
+  const [accountItemId, setAccountItemId] = useState(initial.accountItemId);
+  const [invoice, setInvoice] = useState<PurchaseInvoice>(initial.invoice);
+  const [installments, setInstallments] = useState(initial.installments);
 
   const isCurrentAvailable =
     accountItemId !== '' && isCurrentInvoiceAvailable(financeState, accountItemId);
@@ -136,10 +130,11 @@ export function QuickPurchaseModal({
     if (!canConfirm) return;
 
     if (method === 'card') {
-      onAddCardPurchase(
+      onAddCardPurchase({
         accountItemId,
-        buildCardPurchaseEntries(settings, invoice, amount, installments),
-      );
+        entries: buildCardPurchaseEntries(settings, invoice, amount, installments),
+        invoice,
+      });
     } else {
       onAddExtraIncomePurchase(amount);
     }
@@ -233,7 +228,7 @@ export function QuickPurchaseModal({
       ) : null}
 
       <View style={modalFormStyles.actions}>
-        <Pressable onPress={onClose} style={modalFormStyles.cancelButton}>
+        <Pressable onPress={onClose} style={styles.cancelButton}>
           <Text style={modalFormStyles.cancelButtonText}>Cancelar</Text>
         </Pressable>
         <Pressable
@@ -269,9 +264,16 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     ...typography.bodySmall,
   },
+  cancelButton: {
+    ...modalFormStyles.cancelButton,
+    flexBasis: 0,
+    flexGrow: 1,
+    minWidth: 0,
+  },
   confirmButton: {
     ...modalFormStyles.confirmButton,
-    flex: 1,
+    flexBasis: 0,
+    flexGrow: 1,
   },
   disabled: {
     opacity: 0.45,

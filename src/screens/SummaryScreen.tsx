@@ -7,6 +7,7 @@ import { GoalTag } from '../components/finance/GoalTag';
 import { HistoryCard } from '../components/finance/HistoryCard';
 import { MonthDetailsPanel } from '../components/finance/MonthDetailsPanel';
 import { MonthSummaryCard } from '../components/finance/MonthSummaryCard';
+import { PurchaseSummaryCard } from '../components/finance/PurchaseSummaryCard';
 import { QuickPurchaseModal } from '../components/finance/QuickPurchaseModal';
 import { SalaryDistributionPanel } from '../components/finance/SalaryDistributionPanel';
 import { getCategoryColor } from '../lib/categoryColors';
@@ -25,12 +26,12 @@ import {
   type ProjectionMonth,
 } from '../lib/financeCalculations';
 import { formatMonthLabel, maskCurrency, percentageFormatter } from '../lib/formatters';
-import type { PurchaseEntry } from '../lib/purchase';
+import type { CardPurchaseInput } from '../lib/purchase';
 import { buildSalaryDistribution } from '../lib/salaryDistribution';
 import { sortAccountItemsByDueDay, sortCategories } from '../lib/sorting';
 import { computeCategoryAverages, computeTotalTrend } from '../lib/spendingTrends';
 import { colors } from '../theme/colors';
-import { modalFormStyles } from '../theme/sharedStyles';
+import { modalFormStyles, shortcutCardStyles } from '../theme/sharedStyles';
 import { typography } from '../theme/typography';
 import type { FinanceState } from '../types/finance';
 
@@ -38,10 +39,11 @@ type ActiveView = 'current' | 'other' | 'history';
 
 type SummaryScreenProps = {
   financeState: FinanceState;
-  onAddCardPurchase: (accountItemId: string, entries: PurchaseEntry[]) => void;
+  onAddCardPurchase: (purchase: CardPurchaseInput) => void;
   onAddExtra: (amount: number) => void;
   onAddExtraIncomePurchase: (amount: number) => void;
   onOpenPayments: () => void;
+  onOpenPurchases: () => void;
   projectionMonths: ProjectionMonth[];
   valuesHidden: boolean;
 };
@@ -52,6 +54,7 @@ export function SummaryScreen({
   onAddExtra,
   onAddExtraIncomePurchase,
   onOpenPayments,
+  onOpenPurchases,
   projectionMonths,
   valuesHidden,
 }: SummaryScreenProps) {
@@ -396,18 +399,18 @@ export function SummaryScreen({
                 />
               </View>
 
-              <Pressable onPress={onOpenPayments} style={styles.paymentShortcut}>
-                <View style={styles.paymentShortcutLeft}>
-                  <Text style={styles.paymentShortcutTitle}>Pagamentos do mês</Text>
-                  <Text style={styles.paymentShortcutHint}>
+              <Pressable onPress={onOpenPayments} style={shortcutCardStyles.card}>
+                <View style={shortcutCardStyles.left}>
+                  <Text style={shortcutCardStyles.title}>Pagamentos do mês</Text>
+                  <Text style={shortcutCardStyles.hint}>
                     {currentMonthPendingAccounts.length} pendentes de{' '}
                     {currentMonthPayableAccounts.length} no total
                   </Text>
                   {currentMonthPayableAccounts.length > 0 ? (
-                    <View style={styles.paymentProgressTrack}>
+                    <View style={shortcutCardStyles.progressTrack}>
                       <View
                         style={[
-                          styles.paymentProgressFill,
+                          shortcutCardStyles.progressFill,
                           {
                             width: `${
                               ((currentMonthPayableAccounts.length -
@@ -433,10 +436,20 @@ export function SummaryScreen({
                     </Text>
                   ) : null}
                 </View>
-                <View style={styles.paymentShortcutButton}>
-                  <Text style={styles.paymentShortcutButtonText}>Detalhes</Text>
+                <View style={shortcutCardStyles.button}>
+                  <Text style={shortcutCardStyles.buttonText}>Detalhes</Text>
                 </View>
               </Pressable>
+
+              <PurchaseSummaryCard
+                current={{
+                  month: currentProjectionMonth.month,
+                  year: currentProjectionMonth.year,
+                }}
+                onOpen={onOpenPurchases}
+                purchases={financeState.purchases}
+                valuesHidden={valuesHidden}
+              />
 
               <ModalShell
                 closeOnOverlayPress
@@ -819,62 +832,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     ...typography.amountMedium,
   },
-  paymentShortcut: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 16,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'space-between',
-    minHeight: 92,
-    padding: 18,
-  },
-  paymentShortcutLeft: {
-    flex: 1,
-    gap: 6,
-  },
-  paymentProgressTrack: {
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: 999,
-    height: 6,
-    overflow: 'hidden',
-  },
-  paymentProgressFill: {
-    backgroundColor: colors.positive,
-    borderRadius: 999,
-    height: '100%',
-  },
-  paymentShortcutTitle: {
-    color: colors.textPrimary,
-    letterSpacing: 0,
-    ...typography.sectionTitle,
-  },
-  paymentShortcutHint: {
-    color: colors.textSecondary,
-    letterSpacing: 0,
-    marginTop: 5,
-    ...typography.bodySmall,
-  },
   paymentShortcutNextDue: {
     color: colors.commitmentMedium,
     letterSpacing: 0,
     marginTop: 8,
     ...typography.bodySmall,
-  },
-  paymentShortcutButton: {
-    alignItems: 'center',
-    backgroundColor: colors.accent,
-    borderRadius: 12,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 12,
-  },
-  paymentShortcutButtonText: {
-    color: colors.accentText,
-    letterSpacing: 0,
-    ...typography.button,
   },
   emptyHistory: {
     alignItems: 'center',

@@ -44,6 +44,7 @@ const financeState: FinanceState = {
     { accountItemId: 'nubank', amount: 800, month: 7, year: 2026 },
   ],
   paymentStatuses: [],
+  purchases: [],
   settings: {
     currentMonthExtraBalance: 500,
     monthlySalary: 3000,

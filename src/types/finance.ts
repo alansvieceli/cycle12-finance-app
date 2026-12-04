@@ -2,6 +2,35 @@ export type MonthNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 export type CategoryPropagation = 'fixed' | 'zero' | 'installment';
 
+export type PurchaseMethod = 'card' | 'extra';
+export type PurchaseInvoice = 'current' | 'next';
+
+/** Snapshot of a confirmed purchase; renaming or deleting a card never changes it. */
+export type PurchaseRecord = {
+  id: string;
+  /** 'YYYY-MM-DD', device date at confirmation. */
+  date: string;
+  /** Window start month at confirmation. */
+  month: MonthNumber;
+  year: number;
+  /** Full purchase total, even when split into installments. */
+  amount: number;
+  method: PurchaseMethod;
+  label: string;
+  accountItemId?: string;
+  accountName?: string;
+  installments?: number;
+  invoiceMonth?: MonthNumber;
+  invoiceYear?: number;
+};
+
+export type LastPurchaseChoice = {
+  method: PurchaseMethod;
+  accountItemId?: string;
+  invoice?: PurchaseInvoice;
+  installments?: number;
+};
+
 export type FinanceSettings = {
   monthlySalary: number;
   currentMonthExtraBalance: number;
@@ -11,6 +40,7 @@ export type FinanceSettings = {
   commitmentGoal: number;
   windowStartYear: number;
   windowStartMonth: MonthNumber;
+  lastPurchaseChoice?: LastPurchaseChoice;
 };
 
 export type Category = {
@@ -97,6 +127,7 @@ export type FinanceState = {
   monthlyValues: MonthlyValue[];
   paymentStatuses: MonthlyPaymentStatus[];
   monthHistory: MonthHistoryEntry[];
+  purchases: PurchaseRecord[];
 };
 
 export function createDefaultFinanceSettings(date = new Date()): FinanceSettings {
@@ -122,4 +153,5 @@ export const emptyFinanceState: FinanceState = {
   monthlyValues: [],
   paymentStatuses: [],
   monthHistory: [],
+  purchases: [],
 };
